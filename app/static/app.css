@@ -161,3 +161,12 @@ table.simple th { font-size: 11.5px; color: var(--gris); text-transform: upperca
   .app { max-width: 720px; }
   .nav .dentro, .pie .dentro, .hoja .dentro { max-width: 720px; }
 }
+
+/* buscador de productos (merma) */
+.buscador { display: flex; align-items: center; gap: 8px; border: 1px solid var(--borde); border-radius: 12px; padding: 0 12px; min-height: 48px; background: #fff; color: var(--suave, #6b6862); }
+.buscador input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 17px; background: transparent; color: var(--tinta); min-height: 46px; }
+.elegido { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--verde-claro); }
+/* logo */
+.logo-app { width: 52px; height: 52px; border-radius: 14px; background: #000; display: grid; place-items: center; overflow: hidden; flex: none; }
+.logo-app img { width: 100%; height: 100%; object-fit: contain; }
+.marca { display: flex; align-items: center; gap: 12px; }

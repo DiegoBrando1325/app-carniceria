@@ -10,12 +10,14 @@
     <div class="chips" role="group" aria-label="Empleado">{% for e in empleados %}<label class="chip"><input type="radio" name="empleado_id" value="{{ e.id }}" {{ 'checked' if e.rol == 'verdura' }}>{{ e.nombre }}</label>{% endfor %}</div>
   </section>
   <section class="card pad" style="display: flex; flex-direction: column; gap: 10px">
-    <label class="oculto" for="producto">Producto</label>
-    <select id="producto" name="producto_id" class="caja" required>
-      <option value="">Elige el producto</option>
-      {% for p in productos %}<option value="{{ p.id }}" data-unidad="{{ p.unidad }}" data-costo="{{ p.costo }}" data-stock="{{ stock.get(p.id, 0)|round(1) }}">{{ p.nombre }}</option>{% endfor %}
-    </select>
-    {% if frecuentes %}<div class="chips"><span class="chico muted" style="align-self: center">Frecuentes:</span>{% for f in frecuentes %}<button type="button" class="chip" data-elegir="{{ f.id }}" style="min-height: 34px">{{ f.nombre }}</button>{% endfor %}</div>{% endif %}
+    <label class="oculto" for="buscar">Buscar producto</label>
+    <div class="buscador">{{ icono('buscar', 20) }}<input id="buscar" type="search" placeholder="Busca el producto: cil, jito, bistec…" autocomplete="off" enterkeyhint="done"></div>
+    <input type="hidden" name="producto_id" id="producto" value="">
+    <div id="elegido" class="elegido" hidden><span class="crece"><span class="t" id="elegido-nombre"></span><span class="d" id="elegido-info"></span></span><button type="button" class="btn chico" id="cambiar">Cambiar</button></div>
+    <div id="resultados" class="chips" role="listbox" aria-label="Productos">
+      {% for p in productos %}<button type="button" class="chip" role="option" data-id="{{ p.id }}" data-nombre="{{ p.nombre }}" data-unidad="{{ p.unidad }}" data-costo="{{ p.costo }}" data-stock="{{ stock.get(p.id, 0)|round(1) }}" data-frecuente="{{ 1 if p.id in frecuentes_ids else 0 }}" style="min-height: 38px">{{ p.nombre }}</button>{% endfor %}
+    </div>
+    <p class="chico muted" id="sin-resultados" hidden>No hay productos con ese nombre.</p>
   </section>
   <section class="card pad fila entre">
     <button type="button" class="redondo" style="width: 56px; height: 56px; border-radius: 28px; background: #fff; border: 1px solid var(--borde); color: var(--tinta)" id="menos" aria-label="Quitar"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -43,20 +45,49 @@
 {% block scripts %}
 <script>
 (function () {
-  const sel = document.getElementById('producto'), q = document.getElementById('cantidad');
-  function pinta() {
-    const op = sel.selectedOptions[0];
-    const u = op && op.dataset.unidad ? op.dataset.unidad : 'kg';
-    document.getElementById('unidad').textContent = u === 'kg' ? 'kg' : (u === 'manojo' ? 'man.' : 'pza');
-    q.step = u === 'kg' ? '0.1' : '1';
-    const c = op && op.dataset.costo ? parseFloat(op.dataset.costo) : 0;
-    document.getElementById('perdida').textContent = c ? 'Pérdida aprox. $' + Math.round((parseFloat(q.value) || 0) * c) + ' · quedan ' + op.dataset.stock + ' ' + document.getElementById('unidad').textContent : 'Elige un producto';
+  const campo = document.getElementById('producto'), q = document.getElementById('cantidad');
+  const buscar = document.getElementById('buscar'), res = document.getElementById('resultados');
+  const botones = [...res.querySelectorAll('[data-id]')];
+  const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let elegido = null;
+  function filtra() {
+    const t = norm(buscar.value.trim());
+    let n = 0;
+    botones.forEach(b => {
+      // sin texto: se ven los frecuentes; con texto: todo lo que coincida en cualquier palabra
+      const ok = t ? norm(b.dataset.nombre).split(/\s+/).some(w => w.startsWith(t)) || norm(b.dataset.nombre).includes(t)
+                   : b.dataset.frecuente === '1';
+      b.hidden = !ok; if (ok) n++;
+    });
+    if (!t && n === 0) botones.forEach(b => { b.hidden = false; n++; });
+    document.getElementById('sin-resultados').hidden = n > 0;
   }
-  const paso = () => (sel.selectedOptions[0] && sel.selectedOptions[0].dataset.unidad !== 'kg') ? 1 : 0.1;
+  function elige(b) {
+    elegido = b; campo.value = b ? b.dataset.id : '';
+    document.getElementById('elegido').hidden = !b;
+    buscar.parentElement.hidden = !!b; res.hidden = !!b;
+    if (b) { document.getElementById('elegido-nombre').textContent = b.dataset.nombre; }
+    else { buscar.value = ''; filtra(); buscar.focus(); }
+    pinta();
+  }
+  function unidad() { const u = elegido ? elegido.dataset.unidad : 'kg'; return u === 'kg' ? 'kg' : (u === 'manojo' ? 'man.' : 'pza'); }
+  function pinta() {
+    document.getElementById('unidad').textContent = unidad();
+    q.step = unidad() === 'kg' ? '0.1' : '1';
+    const c = elegido ? parseFloat(elegido.dataset.costo) : 0;
+    const txt = elegido ? 'Pérdida aprox. $' + Math.round((parseFloat(q.value) || 0) * c) + ' · quedan ' + elegido.dataset.stock + ' ' + unidad() : 'Elige un producto';
+    document.getElementById('perdida').textContent = txt;
+    if (elegido) document.getElementById('elegido-info').textContent = 'Hay ' + elegido.dataset.stock + ' ' + unidad() + ' · cuesta $' + c + ' / ' + unidad();
+  }
+  const paso = () => (elegido && elegido.dataset.unidad !== 'kg') ? 1 : 0.1;
   document.getElementById('mas').onclick = () => { q.value = (Math.round(((parseFloat(q.value) || 0) + paso()) * 10) / 10); pinta(); };
   document.getElementById('menos').onclick = () => { q.value = Math.max(paso(), Math.round(((parseFloat(q.value) || 0) - paso()) * 10) / 10); pinta(); };
-  document.querySelectorAll('[data-elegir]').forEach(b => b.onclick = () => { sel.value = b.dataset.elegir; pinta(); });
-  sel.onchange = pinta; q.oninput = pinta; pinta();
+  botones.forEach(b => b.onclick = () => elige(b));
+  document.getElementById('cambiar').onclick = () => elige(null);
+  buscar.oninput = filtra;
+  buscar.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const v = botones.filter(b => !b.hidden); if (v.length === 1 || (v.length && buscar.value)) elige(v[0]); } };
+  document.getElementById('merma').addEventListener('submit', e => { if (!campo.value) { e.preventDefault(); buscar.focus(); document.getElementById('perdida').textContent = 'Primero elige el producto'; } });
+  q.oninput = pinta; filtra(); pinta();
 })();
 </script>
 {% endblock %}

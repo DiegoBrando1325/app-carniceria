@@ -8,8 +8,8 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
 
 from .. import analisis
 from .. import rutas as rutas_mod
-from ..db import all_, get_config, get_db, one, scalar
-from ..util import a_hhmm, a_minutos, ahora, hoy, ubicar
+from ..db import generico_id, all_, get_config, get_db, one, scalar
+from ..util import DIAS, a_hhmm, a_minutos, ahora, hoy, ubicar
 from .comun import ESTADOS, ESTADOS_PAGO, METODOS, guardar_archivo, numero
 
 bp = Blueprint("operacion", __name__)
@@ -68,7 +68,7 @@ def inicio():
     ultima = con.execute("SELECT * FROM importaciones ORDER BY importado_en DESC LIMIT 1").fetchone()
     return render_template("inicio.html", hoy=h, dueno=get_config(con, "dueno", ""),
                            pronostico=analisis.pronostico_pesos(con, h), venta_ayer=venta_ayer,
-                           tickets_ayer=tickets_ayer, cambio=cambio, ayer=ayer,
+                           tickets_ayer=tickets_ayer, cambio=cambio, ayer=ayer, dia_ayer=DIAS[ayer.weekday()],
                            por_preparar=conteo.get("recibido", 0) + conteo.get("preparando", 0),
                            en_ruta=conteo.get("en_ruta", 0), recoger_listos=recoger_listos, por_rutear=por_rutear,
                            atencion=atencion[:4], rutas=rutas_hoy, ultima=ultima, saludo=_saludo())
@@ -87,7 +87,7 @@ def registrar():
 # ------------------------------------------------------------------ pedidos
 def _pedidos(con, fecha, condicion="1=1", params=()):
     return all_(con, f"""
-        SELECT p.*, c.nombre cliente, c.telefono, c.colonia,
+        SELECT p.*, CASE WHEN c.tipo = 'generico' THEN COALESCE(p.nombre_contacto, 'Cliente genérico') ELSE c.nombre END cliente, COALESCE(p.telefono_contacto, c.telefono) telefono, c.colonia,
                (SELECT GROUP_CONCAT(pr.nombre || ' ' || CASE WHEN pr.unidad = 'kg' THEN printf('%g kg', i.cantidad)
                        ELSE printf('%g', i.cantidad) END, ', ')
                 FROM pedido_items i JOIN productos pr ON pr.id = i.producto_id WHERE i.pedido_id = p.id) resumen,
@@ -120,12 +120,13 @@ def pedidos():
 def nuevo_pedido():
     con = get_db()
     productos = all_(con, "SELECT * FROM productos WHERE activo = 1 ORDER BY categoria, nombre")
-    clientes = all_(con, "SELECT * FROM clientes ORDER BY nombre")
+    clientes = all_(con, "SELECT * FROM clientes WHERE tipo != 'generico' ORDER BY nombre")
     empleados = all_(con, "SELECT * FROM empleados WHERE activo = 1 ORDER BY nombre")
+    generico = generico_id(con)
     if request.method == "GET":
         return render_template("pedido_nuevo.html", productos=productos, clientes=clientes, empleados=empleados,
                                saldos={c["id"]: analisis.saldo_cliente(con, c["id"]) for c in clientes},
-                               datos={}, METODOS=METODOS)
+                               generico=generico, datos={}, METODOS=METODOS)
 
     f = request.form
     errores = []
@@ -145,6 +146,11 @@ def nuevo_pedido():
     cliente = one(con, "SELECT * FROM clientes WHERE id = ?", (cliente_id,)) if cliente_id else None
     if cliente_id and cliente is None:
         errores.append("Ese cliente no existe.")
+    es_generico = cliente is not None and cliente["tipo"] == "generico"
+    nombre_contacto = (f.get("contacto_nombre") or "").strip() or None if es_generico else None
+    telefono_contacto = (f.get("contacto_telefono") or "").strip() or None if es_generico else None
+    if es_generico and tipo == "domicilio" and not (f.get("direccion") or "").strip():
+        errores.append("Para llevar el pedido de un cliente genérico escribe la dirección.")
 
     items = []
     precios = {p["id"]: p for p in productos}
@@ -161,7 +167,9 @@ def nuevo_pedido():
     metodo = f.get("metodo") if f.get("metodo") in METODOS else None
     if estado_pago == "pagado" and not metodo:
         errores.append("Indica cómo pagó (efectivo, transferencia o tarjeta).")
-    if estado_pago == "fiado" and cliente is not None:
+    if estado_pago == "fiado" and es_generico:
+        errores.append("Un cliente genérico no puede quedar fiado. Regístralo como cliente nuevo para darle crédito.")
+    elif estado_pago == "fiado" and cliente is not None:
         saldo = analisis.saldo_cliente(con, cliente["id"])
         if cliente["limite_credito"] <= 0:
             errores.append(f"{cliente['nombre']} no tiene crédito autorizado.")
@@ -182,9 +190,15 @@ def nuevo_pedido():
             flash(e, "error")
         return render_template("pedido_nuevo.html", productos=productos, clientes=clientes, empleados=empleados,
                                saldos={c["id"]: analisis.saldo_cliente(con, c["id"]) for c in clientes},
-                               datos=f, METODOS=METODOS), 400
+                               generico=generico, datos=f, METODOS=METODOS), 400
 
-    if tipo == "domicilio":
+    if tipo == "domicilio" and es_generico:
+        direccion = f.get("direccion").strip()
+        colonia = (f.get("contacto_colonia") or "").strip()
+        lat, lng, _ = ubicar(direccion, colonia)
+        if colonia and colonia.lower() not in direccion.lower():
+            direccion = f"{direccion}, {colonia}"
+    elif tipo == "domicilio":
         direccion = (f.get("direccion") or "").strip() or f"{cliente['direccion'] or ''}, {cliente['colonia'] or ''}".strip(", ")
         lat, lng = cliente["lat"], cliente["lng"]
         if (f.get("direccion") or "").strip() and f.get("direccion").strip() not in (cliente["direccion"] or ""):
@@ -195,10 +209,11 @@ def nuevo_pedido():
     levantado = f.get("levantado_por", type=int)
     pid = con.execute(
         "INSERT INTO pedidos (cliente_id, fecha, tipo, estado, estado_pago, metodo_pago, ventana_inicio, ventana_fin, "
-        "direccion, lat, lng, levantado_por, total, notas, creado_en) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "direccion, lat, lng, nombre_contacto, telefono_contacto, levantado_por, total, notas, creado_en) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (cliente["id"], hoy().isoformat(), tipo, "recibido", estado_pago, metodo if estado_pago == "pagado" else None,
-         ventana_inicio, ventana_fin, direccion, lat, lng, levantado, total, (f.get("notas") or "").strip() or None,
-         ahora().strftime("%Y-%m-%d %H:%M:%S"))).lastrowid
+         ventana_inicio, ventana_fin, direccion, lat, lng, nombre_contacto, telefono_contacto, levantado, total,
+         (f.get("notas") or "").strip() or None, ahora().strftime("%Y-%m-%d %H:%M:%S"))).lastrowid
     con.executemany("INSERT INTO pedido_items (pedido_id, producto_id, cantidad, precio, subtotal) VALUES (?,?,?,?,?)",
                     [(pid, prod, q, pr, round(q * pr, 2)) for prod, q, pr in items])
     if estado_pago == "pagado":
@@ -214,7 +229,7 @@ def nuevo_pedido():
 
 
 def _cargar_pedido(con, pedido_id):
-    p = one(con, """SELECT p.*, c.nombre cliente, c.telefono, c.limite_credito, e.nombre levanto, pr.nombre preparo,
+    p = one(con, """SELECT p.*, CASE WHEN c.tipo = 'generico' THEN COALESCE(p.nombre_contacto, 'Cliente genérico') ELSE c.nombre END cliente, COALESCE(p.telefono_contacto, c.telefono) telefono, c.limite_credito, c.tipo tipo_cliente, e.nombre levanto, pr.nombre preparo,
                            v.nombre carro
                     FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
                     LEFT JOIN empleados e ON e.id = p.levantado_por LEFT JOIN empleados pr ON pr.id = p.preparado_por
@@ -479,7 +494,7 @@ def ruta(ruta_id):
     otras = all_(con, "SELECT r.id, v.nombre carro FROM rutas r JOIN vehiculos v ON v.id = r.vehiculo_id WHERE r.fecha = ? ORDER BY r.id",
                  (r["fecha"],))
     resumen = _resumen_ruta(con, ruta_id)
-    paradas = all_(con, """SELECT p.*, c.nombre cliente, c.telefono, c.colonia,
+    paradas = all_(con, """SELECT p.*, CASE WHEN c.tipo = 'generico' THEN COALESCE(p.nombre_contacto, 'Cliente genérico') ELSE c.nombre END cliente, COALESCE(p.telefono_contacto, c.telefono) telefono, c.colonia,
                            (SELECT comprobante FROM pagos WHERE pedido_id = p.id AND comprobante IS NOT NULL LIMIT 1) comprobante
                            FROM pedidos p JOIN clientes c ON c.id = p.cliente_id WHERE p.ruta_id = ? ORDER BY p.orden_en_ruta""",
                    (ruta_id,))

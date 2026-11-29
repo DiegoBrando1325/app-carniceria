@@ -211,3 +211,60 @@ def test_indicadores(app):
     assert {"Lonchería Lupe", "Restaurante El Patio"} <= nombres
     for g in analisis.pedido_sugerido(con, __import__("datetime").date.today()):
         assert all(i["pedir"] > 0 for i in g["items"])
+
+
+def test_dia_pico_de_merma_no_confunde_vender_mas_con_tirar_mas(app):
+    con = db(app)
+    # el jitomate se tira más los sábados solo porque se vende más: no debe salir aviso
+    assert analisis.dia_pico_merma(con, "Jitomate") is None
+    # el cilantro sí se tira de más los martes (así se generaron los datos de prueba)
+    pico = analisis.dia_pico_merma(con, "Cilantro")
+    assert pico and pico["dia"] == 1
+
+
+def test_cliente_generico(app, cliente):
+    con = db(app)
+    gen = con.execute("SELECT id FROM clientes WHERE tipo = 'generico'").fetchone()["id"]
+    n_clientes = con.execute("SELECT COUNT(*) FROM clientes").fetchone()[0]
+    t = token(cliente, "/pedidos/nuevo")
+    base = {"csrf": t, "cliente_id": str(gen), "producto_id": ["1"], "cantidad": ["1"]}
+    # a domicilio sin dirección no se acepta
+    r = cliente.post("/pedidos/nuevo", data={**base, "tipo": "domicilio", "estado_pago": "por_cobrar"})
+    assert r.status_code == 400 and "dirección" in r.get_data(as_text=True)
+    # no puede quedar fiado
+    r = cliente.post("/pedidos/nuevo", data={**base, "tipo": "recoger", "estado_pago": "fiado"})
+    assert r.status_code == 400 and "genérico no puede quedar fiado" in r.get_data(as_text=True)
+    r = cliente.post("/pedidos/nuevo", data={**base, "tipo": "domicilio", "estado_pago": "por_cobrar",
+                                              "contacto_nombre": "Señora del portón azul", "contacto_telefono": "3312345678",
+                                              "direccion": "Av. Chapultepec 120", "contacto_colonia": "Americana"})
+    assert r.status_code == 302
+    pid = int(r.headers["Location"].rsplit("/", 1)[1])
+    p = con.execute("SELECT * FROM pedidos WHERE id = ?", (pid,)).fetchone()
+    assert p["cliente_id"] == gen and p["lat"] and p["direccion"].endswith("Americana")
+    assert con.execute("SELECT COUNT(*) FROM clientes").fetchone()[0] == n_clientes
+    html = cliente.get(f"/pedidos/{pid}").get_data(as_text=True)
+    assert "Señora del portón azul" in html and "Anotar como fiado" not in html
+    assert "Señora del portón azul" in cliente.get("/pedidos").get_data(as_text=True)
+
+
+def test_merma_tiene_buscador(cliente):
+    html = cliente.get("/merma/nueva").get_data(as_text=True)
+    assert 'id="buscar"' in html and 'name="producto_id" id="producto"' in html
+    assert html.count('data-nombre=') == 15
+
+
+def test_entrada_registra_el_monto_exacto_del_gasto(app, cliente):
+    con = db(app)
+    prov = con.execute("SELECT id FROM proveedores ORDER BY id LIMIT 1").fetchone()["id"]
+    prod = con.execute("SELECT * FROM productos WHERE proveedor_id = ? LIMIT 1", (prov,)).fetchone()
+    t = token(cliente, f"/mercancia/entrada?proveedor_id={prov}")
+    datos = {"csrf": t, "proveedor_id": str(prov), f"cant_{prod['id']}": "10", f"costo_{prod['id']}": str(prod["costo"]),
+             "registrar_gasto": "1"}
+    # sin monto no deja guardar y no suma nada
+    antes = con.execute("SELECT COUNT(*) FROM inventario_movs").fetchone()[0]
+    r = cliente.post("/mercancia/entrada", data=datos)
+    assert r.status_code == 302 and con.execute("SELECT COUNT(*) FROM inventario_movs").fetchone()[0] == antes
+    r = cliente.post("/mercancia/entrada", data={**datos, "monto_gasto": "1234.50"})
+    assert r.status_code == 302
+    g = con.execute("SELECT * FROM gastos ORDER BY id DESC LIMIT 1").fetchone()
+    assert g["monto"] == pytest.approx(1234.50) and g["proveedor_id"] == prov

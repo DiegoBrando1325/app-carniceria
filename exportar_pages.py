@@ -70,7 +70,9 @@ def main():
     if DESTINO.exists():
         shutil.rmtree(DESTINO)
     (DESTINO / "static").mkdir(parents=True)
-    shutil.copy(RAIZ / "app" / "static" / "app.css", DESTINO / "static" / "app.css")
+    for archivo in (RAIZ / "app" / "static").iterdir():
+        if archivo.is_file():
+            shutil.copy(archivo, DESTINO / "static" / archivo.name)
     (DESTINO / ".nojekyll").write_text("")
 
     cliente = app.test_client()

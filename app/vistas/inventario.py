@@ -7,7 +7,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 
 from .. import analisis, importador
 from ..db import all_, get_db, one, scalar
-from ..util import ahora, hoy
+from ..util import DIAS, ahora, hoy
 from .comun import MOTIVOS, guardar_archivo, numero
 
 bp = Blueprint("inventario", __name__)
@@ -94,7 +94,7 @@ def merma():
     productos = all_(con, "SELECT * FROM productos WHERE activo = 1 ORDER BY nombre")
     empleados = all_(con, "SELECT * FROM empleados WHERE activo = 1 ORDER BY nombre")
     frecuentes = all_(con, """SELECT p.id, p.nombre FROM mermas m JOIN productos p ON p.id = m.producto_id
-                             WHERE m.fecha_hora >= ? GROUP BY p.id ORDER BY COUNT(*) DESC LIMIT 4""",
+                             WHERE m.fecha_hora >= ? GROUP BY p.id ORDER BY COUNT(*) DESC LIMIT 6""",
                       ((hoy() - timedelta(days=30)).isoformat(),))
     if request.method == "POST":
         f = request.form
@@ -116,7 +116,7 @@ def merma():
         flash(f"Merma registrada: {q:g} {p['unidad']} de {p['nombre']} (${q * p['costo']:,.0f}).", "ok")
         return redirect(url_for("inventario.merma"))
     hoy_txt = hoy().isoformat()
-    return render_template("merma.html", productos=productos, empleados=empleados, frecuentes=frecuentes,
+    return render_template("merma.html", productos=productos, empleados=empleados, frecuentes_ids={f["id"] for f in frecuentes},
                            MOTIVOS=MOTIVOS, stock={k: v["stock"] for k, v in analisis.existencias(con).items()},
                            registros=scalar(con, "SELECT COUNT(*) FROM mermas WHERE fecha_hora >= ?", (hoy_txt,)),
                            costo_hoy=scalar(con, "SELECT SUM(costo) FROM mermas WHERE fecha_hora >= ?", (hoy_txt,)),
@@ -133,6 +133,11 @@ def entrada():
     prov_id = request.values.get("proveedor_id", type=int) or (proveedores[0]["id"] if proveedores else None)
     productos = all_(con, "SELECT * FROM productos WHERE activo = 1 AND proveedor_id = ? ORDER BY nombre", (prov_id,))
     if request.method == "POST":
+        registrar_gasto = bool(request.form.get("registrar_gasto"))
+        monto_gasto = numero(request.form.get("monto_gasto"))
+        if registrar_gasto and (not monto_gasto or monto_gasto <= 0):
+            flash("Escribe el monto exacto que se le pagó al proveedor (o quita «registrar como gasto»).", "error")
+            return redirect(url_for("inventario.entrada", proveedor_id=prov_id))
         fh = ahora().strftime("%Y-%m-%d %H:%M:%S")
         total = 0.0
         cambios = []
@@ -153,12 +158,15 @@ def entrada():
             flash("Escribe al menos una cantidad.", "error")
             return redirect(url_for("inventario.entrada", proveedor_id=prov_id))
         prov = one(con, "SELECT * FROM proveedores WHERE id = ?", (prov_id,))
-        if request.form.get("registrar_gasto"):
+        if registrar_gasto:
             con.execute("INSERT INTO gastos (fecha, concepto, categoria, monto, con_factura, proveedor_id) VALUES (?,?,?,?,?,?)",
-                        (hoy().isoformat(), f"Compra · {prov['nombre']}", "proveedores", round(total, 2),
+                        (hoy().isoformat(), f"Compra · {prov['nombre']}", "proveedores", round(monto_gasto, 2),
                          1 if request.form.get("con_factura") else 0, prov_id))
         con.commit()
         msg = f"Entrada de {prov['nombre']} por ${total:,.0f} sumada al inventario."
+        if registrar_gasto:
+            msg += f" Gasto registrado por ${monto_gasto:,.2f}"
+            msg += "." if abs(monto_gasto - total) < 0.5 else f" (lo calculado era ${total:,.2f}; la diferencia queda anotada en el gasto)."
         if cambios:
             msg += " Cambió el costo de: " + ", ".join(cambios) + ". Revisa su precio de venta en el tablero."
         flash(msg, "ok")
@@ -184,4 +192,13 @@ def sugerido():
     mismo_dia = [v for k, v in ventas_dia.items() if date.fromisoformat(k).weekday() == dia.weekday()]
     otros = [v for k, v in ventas_dia.items() if date.fromisoformat(k).weekday() != dia.weekday()]
     vs_promedio = (sum(mismo_dia) / len(mismo_dia)) / (sum(otros) / len(otros)) - 1 if mismo_dia and otros else None
-    return render_template("sugerido.html", grupos=grupos, dia=dia, ejemplo=ejemplo, pron=pron, vs_promedio=vs_promedio)
+    detalle = None
+    if ejemplo:
+        p = ejemplo["producto"]
+        stock = analisis.existencias(con)[p["id"]]["stock"]
+        hoy_pron = analisis.pronostico(con, hoy()).get(p["id"], 0)
+        vendido = scalar(con, "SELECT SUM(cantidad) FROM ventas WHERE fecha = ? AND producto_id = ?", (hoy().isoformat(), p["id"]))
+        detalle = {"stock": stock, "falta_hoy": max(0.0, hoy_pron - vendido), "manana": ejemplo["pronostico"],
+                   "reserva": ejemplo["pronostico"] * p["reserva"], "quedara": ejemplo["quedara"], "pedir": ejemplo["pedir"]}
+    return render_template("sugerido.html", grupos=grupos, dia=dia, ejemplo=ejemplo, pron=pron, vs_promedio=vs_promedio,
+                           detalle=detalle, DIAS=DIAS, DIAS_PLURAL=analisis.DIAS_PLURAL)

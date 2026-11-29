@@ -14,6 +14,7 @@
     <label class="campo"><span>Cliente</span>
       <select name="cliente_id" id="cliente">
         <option value="">Cliente nuevo…</option>
+        <option value="{{ generico }}" data-generico="1" data-saldo="0" data-limite="0" {{ 'selected' if datos.get('cliente_id')|string == generico|string }}>Cliente genérico (sin registrar)</option>
         {% for c in clientes %}<option value="{{ c.id }}" data-dir="{{ c.direccion }}, {{ c.colonia }}" data-saldo="{{ saldos[c.id]|round|int }}" data-limite="{{ c.limite_credito|int }}" {{ 'selected' if datos.get('cliente_id')|string == c.id|string }}>{{ c.nombre }}</option>{% endfor %}
       </select>
       <span class="pill fiado" id="saldo" hidden></span>
@@ -23,6 +24,12 @@
       <label class="campo"><span>WhatsApp</span><input type="tel" name="nuevo_telefono" value="{{ datos.get('nuevo_telefono', '') }}" placeholder="10 dígitos"></label>
       <label class="campo"><span>Calle y número</span><input type="text" name="nuevo_direccion" value="{{ datos.get('nuevo_direccion', '') }}"></label>
       <label class="campo"><span>Colonia</span><input type="text" name="nuevo_colonia" value="{{ datos.get('nuevo_colonia', '') }}" list="colonias"></label>
+    </div>
+    <div id="generico" class="lista" style="border-top: 1px solid var(--linea)" hidden>
+      <p class="muted chico" style="margin: 8px 0 0">Para clientes de paso. No se guarda en la lista de clientes ni puede quedar fiado.</p>
+      <label class="campo"><span>A nombre de</span><input type="text" name="contacto_nombre" value="{{ datos.get('contacto_nombre', '') }}" placeholder="Opcional" autocomplete="off"></label>
+      <label class="campo"><span>WhatsApp</span><input type="tel" name="contacto_telefono" value="{{ datos.get('contacto_telefono', '') }}" placeholder="Opcional · para avisarle"></label>
+      <label class="campo domicilio"><span>Colonia</span><input type="text" name="contacto_colonia" value="{{ datos.get('contacto_colonia', '') }}" list="colonias"></label>
     </div>
     <label class="campo domicilio" id="fila-dir" style="border-top: 1px solid var(--linea)"><span>Dirección</span><input type="text" name="direccion" id="direccion" value="{{ datos.get('direccion', '') }}" placeholder="Se usa la del cliente"></label>
     <div class="campo" style="border-top: 1px solid var(--linea)"><span id="hora-label">Entrega</span>
@@ -57,7 +64,7 @@
     <h2 class="etiqueta">Pago</h2>
     <div class="chips" role="group" aria-label="Estado del pago">
       {% for v, t in [('pagado', 'Ya pagó'), ('por_cobrar', 'Paga al recibir'), ('fiado', 'Fiado')] %}
-      <label class="chip"><input type="radio" name="estado_pago" value="{{ v }}" {{ 'checked' if datos.get('estado_pago', 'por_cobrar') == v }}>{{ t }}</label>
+      <label class="chip" {{ 'id=chip-fiado' if v == 'fiado' }}><input type="radio" name="estado_pago" value="{{ v }}" {{ 'checked' if datos.get('estado_pago', 'por_cobrar') == v }}>{{ t }}</label>
       {% endfor %}
     </div>
     <div id="pago-detalle" class="card" style="display: flex; flex-direction: column; gap: 10px; background: var(--verde-claro); box-shadow: none">
@@ -106,11 +113,16 @@
     document.getElementById('hora-label').textContent = dom ? 'Entrega' : 'Recoge';
     const cli = document.getElementById('cliente');
     const op = cli.selectedOptions[0];
+    const gen = !!(op && op.dataset.generico);
     document.getElementById('nuevo').hidden = !!cli.value;
+    document.getElementById('generico').hidden = !gen;
     if (!cli.value) document.getElementById('fila-dir').hidden = true;
+    const fiado = f.querySelector('input[name=estado_pago][value=fiado]');
+    document.getElementById('chip-fiado').hidden = gen;
+    if (gen && fiado.checked) f.querySelector('input[name=estado_pago][value=por_cobrar]').checked = true;
     const saldo = document.getElementById('saldo');
     if (op && op.dataset.saldo && +op.dataset.saldo > 0) { saldo.hidden = false; saldo.textContent = 'Debe ' + fmt(+op.dataset.saldo); } else saldo.hidden = true;
-    document.getElementById('direccion').placeholder = op && op.dataset.dir ? op.dataset.dir : 'Calle, número y colonia';
+    document.getElementById('direccion').placeholder = op && op.dataset.dir ? op.dataset.dir : 'Calle y número';
     const pago = (f.querySelector('input[name=estado_pago]:checked') || {}).value;
     document.getElementById('pago-detalle').hidden = pago !== 'pagado';
     const t = total();
