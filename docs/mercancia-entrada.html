@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<title>Llegó mercancía · Carnicería y Verdulería El Fresno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<main class="app">
+  
+    
+  
+  
+<a class="volver" href="registrar.html">Cerrar</a>
+<div><h1>Llegó mercancía</h1><p class="sub">Anota lo que entregó el proveedor. Si cambió el precio de compra, escríbelo y la app te avisará si debes subir tu precio.</p></div>
+<nav class="chips" aria-label="Proveedor"><a class="chip on" href="mercancia-entrada-proveedor-id-2.html">Avícola San Juan</a><a class="chip " href="mercancia-entrada-proveedor-id-4.html">Bodega 14</a><a class="chip " href="mercancia-entrada-proveedor-id-1.html">Carnes Los Altos</a><a class="chip " href="mercancia-entrada-proveedor-id-3.html">Porcícola El Valle</a></nav>
+<form method="post" style="display: flex; flex-direction: column; gap: 12px">
+  <input type="hidden" name="proveedor_id" value="2">
+  <section class="card">
+    <div class="fila chico muted fuerte" style="padding: 4px; text-transform: uppercase; font-size: 11.5px"><span class="crece">Producto</span><span style="width: 84px">Cantidad</span><span style="width: 84px">Costo</span></div>
+    <div class="lista">
+    
+      <div class="fila" style="min-height: 54px; padding: 2px 4px">
+        <span class="crece"><span style="display: block; font-weight: 650">Pechuga de pollo</span><span class="chico muted">sugerido 26 kg</span></span>
+        <label class="oculto" for="q7">Cantidad de Pechuga de pollo</label>
+        <input id="q7" class="caja" type="number" step="0.1" min="0" name="cant_7" placeholder="kg" inputmode="decimal" style="width: 84px">
+        <label class="oculto" for="c7">Costo de Pechuga de pollo</label>
+        <input id="c7" class="caja" type="number" step="0.5" min="0" name="costo_7" value="106.0" inputmode="decimal" style="width: 84px">
+      </div>
+    
+      <div class="fila" style="min-height: 54px; padding: 2px 4px">
+        <span class="crece"><span style="display: block; font-weight: 650">Pierna y muslo</span><span class="chico muted">sugerido 25 kg</span></span>
+        <label class="oculto" for="q8">Cantidad de Pierna y muslo</label>
+        <input id="q8" class="caja" type="number" step="0.1" min="0" name="cant_8" placeholder="kg" inputmode="decimal" style="width: 84px">
+        <label class="oculto" for="c8">Costo de Pierna y muslo</label>
+        <input id="c8" class="caja" type="number" step="0.5" min="0" name="costo_8" value="55.0" inputmode="decimal" style="width: 84px">
+      </div>
+    
+    </div>
+  </section>
+  <label class="fila"><input type="checkbox" name="registrar_gasto" value="1" checked> Registrar también como gasto de hoy</label>
+  <label class="fila"><input type="checkbox" name="con_factura" value="1"> Trae factura</label>
+  <div class="pie"><div class="dentro"><button class="btn primario crece" type="submit">Sumar al inventario</button></div></div>
+</form>
+
+</main>
+
+
+
+<div id="demo-aviso" role="status" style="position:fixed;left:12px;right:12px;top:12px;z-index:50;display:none;
+ max-width:536px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#1B1A18;color:#fff;font-size:14px;
+ box-shadow:0 8px 24px rgba(0,0,0,.25)">Esta es una demo de solo lectura: en la app real esto se guarda.</div>
+<script>
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var a = document.getElementById('demo-aviso'); a.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(function () { a.style.display = 'none'; }, 2600);
+}, true);
+</script>
+</body>
+</html>

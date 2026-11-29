@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<title>Registrar abono · Carnicería y Verdulería El Fresno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<main class="app">
+  
+    
+  
+  
+<a class="volver" href="fiados.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/>
+</svg>Fiados</a>
+<h1>Registrar abono</h1>
+
+<form method="post" enctype="multipart/form-data" id="abono" style="display: flex; flex-direction: column; gap: 12px">
+  
+  <section class="card" style="padding: 2px 14px">
+    <label class="campo"><span>Cliente</span><select name="cliente_id" id="cli" required>
+      <option value="1" data-saldo="4688.0" >Fonda Doña Tere · debe $4,688</option><option value="14" data-saldo="996.5" selected>Sr. Ramón Ortiz · debe $996</option><option value="15" data-saldo="974.5" >Sra. Lucía Prieto · debe $974</option><option value="2" data-saldo="860.0" >Taquería El Güero · debe $860</option><option value="3" data-saldo="3091.0" >Cocina Económica Mary · debe $3,091</option><option value="4" data-saldo="1835.0" >Restaurante La Terraza · debe $1,835</option><option value="5" data-saldo="689.0" >Tacos Los Cuates · debe $689</option><option value="9" data-saldo="658.0" >Sra. Carmen López · debe $658</option><option value="12" data-saldo="537.5" >Sra. Rosa Medina · debe $538</option>
+    </select></label>
+    <label class="campo" style="border-top: 1px solid var(--linea)"><span>Monto</span><input type="number" name="monto" id="monto" step="1" min="1" required inputmode="decimal"></label>
+    <label class="campo" style="border-top: 1px solid var(--linea)"><span>Nota</span><input type="text" name="nota" placeholder="Opcional"></label>
+  </section>
+  <div class="chips" role="group" aria-label="Cómo pagó"><label class="chip"><input type="radio" name="metodo" value="efectivo" required checked>Efectivo</label><label class="chip"><input type="radio" name="metodo" value="transferencia" required >Transferencia</label><label class="chip"><input type="radio" name="metodo" value="tarjeta" required >Tarjeta</label></div>
+  <label class="archivo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7"/>
+</svg><span class="crece">Comprobante (opcional)</span><input type="file" name="comprobante" accept="image/*,application/pdf"></label>
+  <label class="campo card" style="padding: 0 14px"><span>Lo recibe</span><select name="empleado_id"><option value="2" >Beto</option><option value="5" >Juan</option><option value="3" >Luis</option><option value="8" >Lupita</option><option value="6" selected>Mari</option><option value="4" >Pepe</option><option value="7" >Sofi</option><option value="1" >Toño</option></select></label>
+  <div class="pie"><div class="dentro"><button class="btn primario crece" type="submit">Guardar abono</button></div></div>
+</form>
+
+
+</main>
+
+
+<script>
+(function () {
+  const c = document.getElementById('cli'), m = document.getElementById('monto');
+  if (!c) return;
+  const poner = () => { m.value = Math.round(parseFloat(c.selectedOptions[0].dataset.saldo)); m.max = Math.ceil(parseFloat(c.selectedOptions[0].dataset.saldo)); };
+  c.onchange = poner; poner();
+})();
+</script>
+
+
+<div id="demo-aviso" role="status" style="position:fixed;left:12px;right:12px;top:12px;z-index:50;display:none;
+ max-width:536px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#1B1A18;color:#fff;font-size:14px;
+ box-shadow:0 8px 24px rgba(0,0,0,.25)">Esta es una demo de solo lectura: en la app real esto se guarda.</div>
+<script>
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var a = document.getElementById('demo-aviso'); a.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(function () { a.style.display = 'none'; }, 2600);
+}, true);
+</script>
+</body>
+</html>

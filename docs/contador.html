@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<title>Reporte para el contador · Carnicería y Verdulería El Fresno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<main class="app">
+  
+    
+  
+  
+<div class="fila entre"><a class="volver" href="negocio.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/>
+</svg>Negocio</a><a class="chico fuerte" style="text-decoration: none" href="contador.html">Mes anterior</a></div>
+<div><h1>Reporte para tu contador</h1><p class="sub">Noviembre 2026 · del 1 al 28 (mes en curso)</p></div>
+<section class="card" style="padding: 6px 14px">
+  <div class="lista">
+    
+    <div class="fila entre" style="min-height: 52px"><span><span style="display: block; font-size: 14.5px; font-weight: 650">Ventas</span><span class="chico muted">Del punto de venta</span></span><span style="font-size: 16px; font-weight: 800">$978,122</span></div>
+    
+    <div class="fila entre" style="min-height: 52px"><span><span style="display: block; font-size: 14.5px; font-weight: 650">Gastos con factura</span><span class="chico muted">Proveedores, renta, luz y agua</span></span><span style="font-size: 16px; font-weight: 800">$611,010</span></div>
+    
+    <div class="fila entre" style="min-height: 52px"><span><span style="display: block; font-size: 14.5px; font-weight: 650">Gastos sin factura</span><span class="chico muted">Compras en Abastos, gas y otros</span></span><span style="font-size: 16px; font-weight: 800">$127,690</span></div>
+    
+    <div class="fila entre" style="min-height: 52px"><span><span style="display: block; font-size: 14.5px; font-weight: 650">Sueldos pagados</span><span class="chico muted">Quincenas del mes</span></span><span style="font-size: 16px; font-weight: 800">$28,400</span></div>
+    
+    <div class="fila entre" style="min-height: 52px"><span><span style="display: block; font-size: 14.5px; font-weight: 650">Fiado por cobrar</span><span class="chico muted">Vendido pero aún no cobrado</span></span><span style="font-size: 16px; font-weight: 800">$14,330</span></div>
+    
+  </div>
+</section>
+
+<section class="card pad">
+  <h2>Ventas por forma de pago</h2>
+  <table class="simple" style="margin-top: 6px"><tr><td>Efectivo</td><td class="derecha fuerte">$625,243</td></tr><tr><td>Tarjeta</td><td class="derecha fuerte">$194,057</td></tr><tr><td>Transferencia</td><td class="derecha fuerte">$158,822</td></tr></table>
+</section>
+
+<section class="card pad" style="display: flex; flex-direction: column; gap: 8px">
+  <div class="fila entre"><h2>Facturas de proveedores</h2><span class="fuerte chico" style="color: var(--ambar)">13 de 15</span></div>
+  <span class="barra" style="height: 8px"><span style="width: 86.66666666666667%; background: var(--verde)"></span></span>
+  <div class="lista">
+  
+    <div class="fila" style="min-height: 48px">
+      <span class="crece chico">Falta: Avícola San Juan, 22 nov · $25,188</span>
+      <a class="chico fuerte" style="text-decoration: none" target="_blank" rel="noopener" href="https://wa.me/523312345602?text=Hola%2C%20buen%20d%C3%ADa.%20%C2%BFMe%20puede%20enviar%20la%20factura%20de%20la%20compra%20del%2022%20nov%20por%20%2425%2C188%3F%20Gracias.%20Carnicer%C3%ADa%20y%20Verduler%C3%ADa%20El%20Fresno">Pedirla</a>
+      <form method="post" action="#"><input type="hidden" name="volver" value="/contador?"><button class="btn chico" type="submit">Ya llegó</button></form>
+    </div>
+  
+    <div class="fila" style="min-height: 48px">
+      <span class="crece chico">Falta: Carnes Los Altos, 26 nov · $83,081</span>
+      <a class="chico fuerte" style="text-decoration: none" target="_blank" rel="noopener" href="https://wa.me/523312345601?text=Hola%2C%20buen%20d%C3%ADa.%20%C2%BFMe%20puede%20enviar%20la%20factura%20de%20la%20compra%20del%2026%20nov%20por%20%2483%2C081%3F%20Gracias.%20Carnicer%C3%ADa%20y%20Verduler%C3%ADa%20El%20Fresno">Pedirla</a>
+      <form method="post" action="#"><input type="hidden" name="volver" value="/contador?"><button class="btn chico" type="submit">Ya llegó</button></form>
+    </div>
+  
+  </div>
+</section>
+<p class="aviso info"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>
+</svg><span>La app ordena la información del mes; la declaración la presenta tu contador.</span></p>
+<div class="pie"><div class="dentro">
+  <a class="btn" href="reporte_contador.xlsx"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>
+</svg>Excel</a>
+  <a class="btn primario crece" href="mailto:contador@ejemplo.mx?subject=Reporte%20de%20noviembre%202026%20%C2%B7%20Carnicer%C3%ADa%20y%20Verduler%C3%ADa%20El%20Fresno&body=Hola%2C%20le%20comparto%20el%20reporte%20de%20noviembre.%20Adjunto%20el%20Excel%20descargado%20de%20la%20app.">Enviar a C.P. Martha Ríos</a>
+</div></div>
+
+</main>
+
+
+
+<div id="demo-aviso" role="status" style="position:fixed;left:12px;right:12px;top:12px;z-index:50;display:none;
+ max-width:536px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#1B1A18;color:#fff;font-size:14px;
+ box-shadow:0 8px 24px rgba(0,0,0,.25)">Esta es una demo de solo lectura: en la app real esto se guarda.</div>
+<script>
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var a = document.getElementById('demo-aviso'); a.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(function () { a.style.display = 'none'; }, 2600);
+}, true);
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<title>Nuevo pedido · Carnicería y Verdulería El Fresno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<main class="app">
+  
+    
+  
+  
+<div class="fila entre"><a class="volver" href="registrar.html">Cancelar</a></div>
+<h1>Nuevo pedido</h1>
+<form method="post" enctype="multipart/form-data" id="pedido" style="display: flex; flex-direction: column; gap: 12px">
+  
+  <div class="seg" role="group" aria-label="Tipo de pedido">
+    <label><input type="radio" name="tipo" value="domicilio" checked>A domicilio</label>
+    <label><input type="radio" name="tipo" value="recoger" >Para recoger</label>
+  </div>
+
+  <section class="card" style="padding: 2px 14px">
+    <label class="campo"><span>Cliente</span>
+      <select name="cliente_id" id="cliente">
+        <option value="">Cliente nuevo…</option>
+        <option value="8" data-dir="Calle Libertad 2464, Mezquitán Country" data-saldo="0" data-limite="2500" >Birriería Don Chava</option><option value="3" data-dir="Calle Colomos 1002, Ladrón de Guevara" data-saldo="3091" data-limite="2500" >Cocina Económica Mary</option><option value="1" data-dir="Av. Chapultepec 2518, Jardines del Country" data-saldo="4688" data-limite="5000" >Fonda Doña Tere</option><option value="6" data-dir="Calle Libertad 2572, Moderna" data-saldo="0" data-limite="1500" >Lonchería Lupe</option><option value="7" data-dir="Av. Américas 1650, Chapalita" data-saldo="0" data-limite="3000" >Restaurante El Patio</option><option value="4" data-dir="Av. Patria 753, Providencia" data-saldo="1835" data-limite="3000" >Restaurante La Terraza</option><option value="10" data-dir="Av. Terranova 1238, Monraz" data-saldo="0" data-limite="0" >Sr. Alberto Ruiz</option><option value="22" data-dir="Av. Unión 2366, Ladrón de Guevara" data-saldo="0" data-limite="0" >Sr. Ernesto Ríos</option><option value="24" data-dir="Av. Pablo Neruda 113, Americana" data-saldo="0" data-limite="0" >Sr. Fernando Silva</option><option value="27" data-dir="Av. Patria 2553, Lafayette" data-saldo="0" data-limite="0" >Sr. Hugo Delgado</option><option value="13" data-dir="Calle Pedro Moreno 1993, Lafayette" data-saldo="0" data-limite="0" >Sr. Javier Núñez</option><option value="31" data-dir="Av. Unión 2261, Mezquitán Country" data-saldo="0" data-limite="0" >Sr. Jorge Salas</option><option value="17" data-dir="Av. Pablo Neruda 685, Jardines Alcalde" data-saldo="0" data-limite="0" >Sr. Miguel Hernández</option><option value="14" data-dir="Calle Morelos 2904, Arcos Vallarta" data-saldo="996" data-limite="1000" >Sr. Ramón Ortiz</option><option value="29" data-dir="Av. Chapultepec 450, Vallarta Norte" data-saldo="0" data-limite="0" >Sr. Raúl Mendoza</option><option value="19" data-dir="Calle Morelos 666, Santa Teresita" data-saldo="0" data-limite="0" >Sr. Óscar Vega</option><option value="30" data-dir="Calle Lope de Vega 625, Arcos Vallarta" data-saldo="0" data-limite="0" >Sra. Adriana Ramos</option><option value="26" data-dir="Av. Hidalgo 726, Moderna" data-saldo="0" data-limite="0" >Sra. Beatriz Navarro</option><option value="9" data-dir="Calle Morelos 1285, Providencia" data-saldo="658" data-limite="1000" >Sra. Carmen López</option><option value="21" data-dir="Av. Chapultepec 1676, Monraz" data-saldo="0" data-limite="0" >Sra. Diana Morales</option><option value="16" data-dir="Av. Guadalupe 970, Vallarta Norte" data-saldo="0" data-limite="0" >Sra. Elena Ruiz</option><option value="23" data-dir="Av. Unión 2725, Chapalita" data-saldo="0" data-limite="0" >Sra. Gabriela Torres</option><option value="20" data-dir="Av. Américas 726, Providencia" data-saldo="0" data-limite="0" >Sra. Laura Castillo</option><option value="15" data-dir="Calle Morelos 231, Italia Providencia" data-saldo="974" data-limite="1000" >Sra. Lucía Prieto</option><option value="25" data-dir="Av. Américas 2661, Jardines del Country" data-saldo="0" data-limite="0" >Sra. Mónica Reyes</option><option value="11" data-dir="Calle Libertad 1555, Chapalita" data-saldo="0" data-limite="0" >Sra. Patricia Gómez</option><option value="12" data-dir="Av. Chapultepec 2595, Americana" data-saldo="538" data-limite="800" >Sra. Rosa Medina</option><option value="18" data-dir="Av. Unión 2494, Del Fresno" data-saldo="0" data-limite="0" >Sra. Sandra Flores</option><option value="28" data-dir="Calle Libertad 1359, Italia Providencia" data-saldo="0" data-limite="0" >Sra. Teresa Campos</option><option value="32" data-dir="Av. Hidalgo 1376, Del Fresno" data-saldo="0" data-limite="0" >Sra. Verónica Luna</option><option value="5" data-dir="Av. Guadalupe 518, Santa Teresita" data-saldo="689" data-limite="2000" >Tacos Los Cuates</option><option value="2" data-dir="Calle Morelos 2169, Americana" data-saldo="860" data-limite="3000" >Taquería El Güero</option>
+      </select>
+      <span class="pill fiado" id="saldo" hidden></span>
+    </label>
+    <div id="nuevo" class="lista" style="border-top: 1px solid var(--linea)">
+      <label class="campo"><span>Nombre</span><input type="text" name="nuevo_nombre" value="" autocomplete="off"></label>
+      <label class="campo"><span>WhatsApp</span><input type="tel" name="nuevo_telefono" value="" placeholder="10 dígitos"></label>
+      <label class="campo"><span>Calle y número</span><input type="text" name="nuevo_direccion" value=""></label>
+      <label class="campo"><span>Colonia</span><input type="text" name="nuevo_colonia" value="" list="colonias"></label>
+    </div>
+    <label class="campo domicilio" id="fila-dir" style="border-top: 1px solid var(--linea)"><span>Dirección</span><input type="text" name="direccion" id="direccion" value="" placeholder="Se usa la del cliente"></label>
+    <div class="campo" style="border-top: 1px solid var(--linea)"><span id="hora-label">Entrega</span>
+      <label class="oculto" for="vi">Desde</label><input type="time" id="vi" name="ventana_inicio" value="" style="max-width: 110px">
+      <span class="muted chico domicilio">a</span>
+      <label class="oculto" for="vf">Hasta</label><input type="time" id="vf" class="domicilio" name="ventana_fin" value="" style="max-width: 110px">
+    </div>
+  </section>
+  <datalist id="colonias"><option value="Americana"><option value="Arcos Vallarta"><option value="Chapalita"><option value="Del Fresno"><option value="Italia Providencia"><option value="Jardines Alcalde"><option value="Jardines del Country"><option value="Ladrón de Guevara"><option value="Lafayette"><option value="Mezquitán Country"><option value="Moderna"><option value="Monraz"><option value="Providencia"><option value="Santa Teresita"><option value="Vallarta Norte"></datalist>
+
+  <section class="card" style="padding: 8px 14px">
+    <h2 class="etiqueta">Productos</h2>
+    <div id="productos" class="lista">
+      
+      
+      <div class="fila producto" style="min-height: 50px">
+        <label class="oculto" for="p0">Producto</label>
+        <select id="p0" name="producto_id" class="caja crece" style="border: 0; padding: 0">
+          <option value="">Elige un producto</option>
+          <option value="6" data-precio="140.0" data-unidad="kg" >Chorizo · $140/kg</option><option value="5" data-precio="150.0" data-unidad="kg" >Chuleta de cerdo · $150/kg</option><option value="4" data-precio="160.0" data-unidad="kg" >Costilla de cerdo · $160/kg</option><option value="7" data-precio="125.0" data-unidad="kg" >Pechuga de pollo · $125/kg</option><option value="8" data-precio="75.0" data-unidad="kg" >Pierna y muslo · $75/kg</option><option value="3" data-precio="350.0" data-unidad="kg" >Arrachera · $350/kg</option><option value="1" data-precio="260.0" data-unidad="kg" >Bistec de res · $260/kg</option><option value="2" data-precio="180.0" data-unidad="kg" >Molida de res · $180/kg</option><option value="11" data-precio="75.0" data-unidad="kg" >Aguacate · $75/kg</option><option value="10" data-precio="23.0" data-unidad="kg" >Cebolla · $23/kg</option><option value="13" data-precio="40.0" data-unidad="kg" >Chile serrano · $40/kg</option><option value="14" data-precio="8.0" data-unidad="manojo" >Cilantro · $8/manojo</option><option value="9" data-precio="28.0" data-unidad="kg" >Jitomate · $28/kg</option><option value="12" data-precio="35.0" data-unidad="kg" >Limón · $35/kg</option><option value="15" data-precio="25.0" data-unidad="kg" >Papa · $25/kg</option>
+        </select>
+        <label class="oculto" for="c0">Cantidad</label>
+        <input id="c0" type="number" name="cantidad" step="0.1" min="0" inputmode="decimal" placeholder="kg" class="caja" style="width: 76px" value="">
+        <span class="subtotal fuerte" style="width: 64px; text-align: right"></span>
+      </div>
+      
+    </div>
+    <button type="button" id="agregar" class="item" style="border: 0; background: none; width: 100%; font: inherit; color: var(--rojo); font-weight: 650; cursor: pointer; border-top: 1px solid var(--linea)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/>
+</svg>Agregar otro producto</button>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 class="etiqueta">Pago</h2>
+    <div class="chips" role="group" aria-label="Estado del pago">
+      
+      <label class="chip"><input type="radio" name="estado_pago" value="pagado" >Ya pagó</label>
+      
+      <label class="chip"><input type="radio" name="estado_pago" value="por_cobrar" checked>Paga al recibir</label>
+      
+      <label class="chip"><input type="radio" name="estado_pago" value="fiado" >Fiado</label>
+      
+    </div>
+    <div id="pago-detalle" class="card" style="display: flex; flex-direction: column; gap: 10px; background: var(--verde-claro); box-shadow: none">
+      <div class="chips" role="group" aria-label="Cómo pagó">
+        <label class="chip"><input type="radio" name="metodo" value="efectivo" >Efectivo</label><label class="chip"><input type="radio" name="metodo" value="transferencia" >Transferencia</label><label class="chip"><input type="radio" name="metodo" value="tarjeta" >Tarjeta</label>
+      </div>
+      <label class="archivo" style="background: #fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7"/>
+</svg><span class="crece">Adjuntar comprobante (foto o PDF)</span><input type="file" name="comprobante" accept="image/*,application/pdf" capture="environment"></label>
+    </div>
+    <label id="pasar" class="fila chico" hidden><input type="checkbox" name="pasar_limite" value="1"> Autorizo pasar el límite de crédito</label>
+  </section>
+
+  <label class="campo card" style="padding: 0 14px"><span>Quién lo levanta</span>
+    <select name="levantado_por"><option value="2" >Beto</option><option value="5" >Juan</option><option value="3" >Luis</option><option value="8" >Lupita</option><option value="6" selected>Mari</option><option value="4" >Pepe</option><option value="7" >Sofi</option><option value="1" >Toño</option></select></label>
+  <label class="campo card" style="padding: 0 14px"><span>Notas</span><input type="text" name="notas" value="" placeholder="Opcional: cortes, tocar el timbre…"></label>
+
+  <div class="pie"><div class="dentro">
+    <div class="crece"><span class="chico muted" id="estado-txt">Total</span><span style="display: block; font-size: 22px; font-weight: 800" id="total">$0</span></div>
+    <button class="btn primario" type="submit">Guardar pedido</button>
+  </div></div>
+</form>
+
+</main>
+
+
+<script>
+(function () {
+  const f = document.getElementById('pedido');
+  const cont = document.getElementById('productos');
+  const plantilla = cont.querySelector('.producto').cloneNode(true);
+  const fmt = n => '$' + Math.round(n).toLocaleString('es-MX');
+  function total() {
+    let t = 0;
+    cont.querySelectorAll('.producto').forEach(r => {
+      const op = r.querySelector('select').selectedOptions[0];
+      const q = parseFloat(r.querySelector('input').value) || 0;
+      const s = op && op.dataset.precio ? q * parseFloat(op.dataset.precio) : 0;
+      r.querySelector('input').placeholder = op && op.dataset.unidad ? op.dataset.unidad : 'kg';
+      r.querySelector('.subtotal').textContent = s ? fmt(s) : '';
+      t += s;
+    });
+    document.getElementById('total').textContent = fmt(t);
+    return t;
+  }
+  function vista() {
+    const dom = f.tipo.value === 'domicilio';
+    document.querySelectorAll('.domicilio').forEach(e => e.hidden = !dom);
+    document.getElementById('hora-label').textContent = dom ? 'Entrega' : 'Recoge';
+    const cli = document.getElementById('cliente');
+    const op = cli.selectedOptions[0];
+    document.getElementById('nuevo').hidden = !!cli.value;
+    if (!cli.value) document.getElementById('fila-dir').hidden = true;
+    const saldo = document.getElementById('saldo');
+    if (op && op.dataset.saldo && +op.dataset.saldo > 0) { saldo.hidden = false; saldo.textContent = 'Debe ' + fmt(+op.dataset.saldo); } else saldo.hidden = true;
+    document.getElementById('direccion').placeholder = op && op.dataset.dir ? op.dataset.dir : 'Calle, número y colonia';
+    const pago = (f.querySelector('input[name=estado_pago]:checked') || {}).value;
+    document.getElementById('pago-detalle').hidden = pago !== 'pagado';
+    const t = total();
+    const lim = op ? +op.dataset.limite : 0;
+    document.getElementById('pasar').hidden = !(pago === 'fiado' && lim && (+op.dataset.saldo + t) > lim);
+    document.getElementById('estado-txt').textContent = 'Total · ' + ({pagado: 'pagado', por_cobrar: 'por cobrar', fiado: 'fiado'}[pago] || '');
+  }
+  document.getElementById('agregar').addEventListener('click', () => {
+    const n = plantilla.cloneNode(true);
+    const i = cont.children.length;
+    n.querySelectorAll('[id]').forEach(e => e.id = e.id.replace(/\d+$/, i));
+    n.querySelectorAll('label[for]').forEach(e => e.htmlFor = e.htmlFor.replace(/\d+$/, i));
+    n.querySelector('select').value = ''; n.querySelector('input').value = '';
+    cont.appendChild(n); n.querySelector('select').focus();
+  });
+  f.addEventListener('input', vista); f.addEventListener('change', vista); vista();
+})();
+</script>
+
+
+<div id="demo-aviso" role="status" style="position:fixed;left:12px;right:12px;top:12px;z-index:50;display:none;
+ max-width:536px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#1B1A18;color:#fff;font-size:14px;
+ box-shadow:0 8px 24px rgba(0,0,0,.25)">Esta es una demo de solo lectura: en la app real esto se guarda.</div>
+<script>
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var a = document.getElementById('demo-aviso'); a.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(function () { a.style.display = 'none'; }, 2600);
+}, true);
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<title>Pedido #1451 · Carnicería y Verdulería El Fresno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<main class="app">
+  
+    
+  
+  
+<div class="fila entre"><a class="volver" href="pedidos.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/>
+</svg>Pedidos</a><span class="chico muted">Pedido #1451</span></div>
+<div>
+  <h1>Tacos Los Cuates</h1>
+  <p class="sub">Para recoger · 17:45</p>
+</div>
+
+<section class="card pad" aria-label="Estado del pedido">
+  
+  <div class="pasos">
+    
+    
+    <div class="hecho">
+      <span class="punto"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/>
+</svg></span>
+      <span>Recibido</span>
+      <span class="muted" style="font-size: 10.5px">13:52</span>
+    </div>
+    
+    <div class="hecho">
+      <span class="punto"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/>
+</svg></span>
+      <span>Preparando</span>
+      <span class="muted" style="font-size: 10.5px">Pepe</span>
+    </div>
+    
+    <div class="actual">
+      <span class="punto"></span>
+      <span>Listo</span>
+      <span class="muted" style="font-size: 10.5px"></span>
+    </div>
+    
+    <div class="">
+      <span class="punto"></span>
+      <span>Entregado</span>
+      <span class="muted" style="font-size: 10.5px"></span>
+    </div>
+    
+  </div>
+  
+</section>
+
+<section class="card pad" style="display: flex; flex-direction: column; gap: 10px">
+  <div class="fila entre"><h2>Pago</h2><span class="pill por_cobrar" style="font-size: 12.5px">Por cobrar</span></div>
+  
+
+  
+  
+  <details open>
+    <summary class="btn chico" style="width: 100%">Registrar pago</summary>
+    <form method="post" action="#" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px">
+      <input type="hidden" name="accion" value="pagar">
+      <div class="chips" role="group" aria-label="Cómo pagó"><label class="chip"><input type="radio" name="metodo" value="efectivo" required checked>Efectivo</label><label class="chip"><input type="radio" name="metodo" value="transferencia" required >Transferencia</label><label class="chip"><input type="radio" name="metodo" value="tarjeta" required >Tarjeta</label></div>
+      <label class="archivo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7"/>
+</svg><span class="crece">Comprobante (opcional)</span><input type="file" name="comprobante" accept="image/*,application/pdf"></label>
+      <label class="campo"><span>Lo registra</span><select name="empleado_id" class="caja"><option value="2" >Beto</option><option value="5" >Juan</option><option value="3" >Luis</option><option value="8" >Lupita</option><option value="6" selected>Mari</option><option value="4" >Pepe</option><option value="7" >Sofi</option><option value="1" >Toño</option></select></label>
+      <button class="btn primario" type="submit">Marcar como pagado · $1,189</button>
+    </form>
+  </details>
+  
+  <form method="post" action="#"><input type="hidden" name="accion" value="fiado"><button class="btn chico completo" type="submit">Anotar como fiado</button></form>
+  
+  
+</section>
+
+<section class="card" style="padding: 8px 14px">
+  <h2 class="etiqueta" style="margin: 4px 0 2px">Productos</h2>
+  <div class="lista">
+    <div class="fila entre" style="min-height: 40px"><span>Molida de res · 6 kg</span><span class="fuerte">$1,080</span></div><div class="fila entre" style="min-height: 40px"><span>Cebolla · 3 kg</span><span class="fuerte">$69</span></div><div class="fila entre" style="min-height: 40px"><span>Cilantro · 5 man.</span><span class="fuerte">$40</span></div>
+    <div class="fila entre" style="min-height: 44px"><span class="fuerte">Total</span><span style="font-size: 17px; font-weight: 800">$1,189</span></div>
+  </div>
+  
+</section>
+<a class="btn" href="https://wa.me/523322448136?text=Hola%2C%20Tacos%20Los%20Cuates.%20Tu%20pedido%20de%20Carnicer%C3%ADa%20y%20Verduler%C3%ADa%20El%20Fresno%20est%C3%A1%20listo%20para%20recoger.%20Total%3A%20%241%2C189." target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>
+</svg>Avisar por WhatsApp</a>
+
+
+<div class="pie"><div class="dentro">
+  
+  <form method="post" action="#"><input type="hidden" name="estado" value="cancelado"><button class="btn" type="submit" onclick="return confirm('¿Cancelar este pedido?')">Cancelar</button></form>
+  
+  <form method="post" action="#" class="crece fila">
+    
+    
+    <input type="hidden" name="estado" value="entregado">
+    <button class="btn primario crece" type="submit">Entregado al cliente</button>
+  </form>
+</div></div>
+
+
+</main>
+
+
+
+<div id="demo-aviso" role="status" style="position:fixed;left:12px;right:12px;top:12px;z-index:50;display:none;
+ max-width:536px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#1B1A18;color:#fff;font-size:14px;
+ box-shadow:0 8px 24px rgba(0,0,0,.25)">Esta es una demo de solo lectura: en la app real esto se guarda.</div>
+<script>
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var a = document.getElementById('demo-aviso'); a.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(function () { a.style.display = 'none'; }, 2600);
+}, true);
+</script>
+</body>
+</html>
