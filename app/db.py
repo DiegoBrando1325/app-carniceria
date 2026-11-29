@@ -13,9 +13,16 @@ def connect(path):
     return con
 
 
+_migradas = set()
+
+
 def get_db():
     if "db" not in g:
         g.db = connect(current_app.config["DATABASE"])
+        ruta = current_app.config["DATABASE"]
+        if ruta not in _migradas and g.db.execute("SELECT 1 FROM sqlite_master WHERE name = 'pedidos'").fetchone():
+            migrar(g.db)
+            _migradas.add(ruta)
     return g.db
 
 
@@ -29,6 +36,22 @@ def init_schema(con):
     schema = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
     con.executescript(schema)
     con.commit()
+
+
+def migrar(con):
+    """Pone al día una base de datos creada con una versión anterior. Se puede correr varias veces."""
+    columnas = {r["name"] for r in con.execute("PRAGMA table_info(pedidos)")}
+    for nombre in ("nombre_contacto", "telefono_contacto"):
+        if nombre not in columnas:
+            con.execute(f"ALTER TABLE pedidos ADD COLUMN {nombre} TEXT")
+    if not con.execute("SELECT 1 FROM clientes WHERE tipo = 'generico'").fetchone():
+        con.execute("INSERT INTO clientes (nombre, tipo) VALUES ('Cliente genérico', 'generico')")
+    con.commit()
+
+
+def generico_id(con):
+    migrar(con)
+    return con.execute("SELECT id FROM clientes WHERE tipo = 'generico' ORDER BY id LIMIT 1").fetchone()["id"]
 
 
 def get_config(con, clave, default=None):

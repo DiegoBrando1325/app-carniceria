@@ -1,0 +1,5 @@
+instance/
+datos/
+__pycache__/
+.pytest_cache/
+*.db

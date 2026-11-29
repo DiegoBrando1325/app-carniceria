@@ -207,16 +207,50 @@ def merma_resumen(con, desde, hasta):
                                JOIN productos p ON p.id = m.producto_id
                                WHERE m.fecha_hora >= ? AND m.fecha_hora < ? GROUP BY p.id ORDER BY c DESC LIMIT 4""", (d, h))
     ventas = scalar(con, "SELECT SUM(total) FROM ventas WHERE fecha BETWEEN ? AND ?", (desde.isoformat(), hasta.isoformat()))
-    # día de la semana con más merma del producto principal
     dia_pico = None
-    if por_producto:
-        top = all_(con, """SELECT strftime('%w', m.fecha_hora) dw, SUM(m.costo) c FROM mermas m JOIN productos p ON p.id = m.producto_id
-                          WHERE p.nombre = ? AND m.fecha_hora >= ? GROUP BY dw ORDER BY c DESC LIMIT 1""",
-                   (por_producto[0]["nombre"], (hoy() - timedelta(days=56)).isoformat()))
-        if top:
-            dia_pico = int(top[0]["dw"])  # 0 = domingo
+    for prod in por_producto:
+        dia_pico = dia_pico_merma(con, prod["nombre"])
+        if dia_pico:
+            break
     return {"total": total, "pct": (total / ventas * 100) if ventas else 0, "por_motivo": por_motivo,
             "por_producto": por_producto, "dia_pico": dia_pico}
+
+
+DIAS_PLURAL = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"]
+
+
+def dia_pico_merma(con, nombre, semanas=8, factor=2.0, minimo_dias=4):
+    """Día de la semana en que un producto se tira mucho más que el resto, en proporción a lo que se vende.
+
+    Se compara la merma contra la venta de cada día de la semana (no en pesos), para no confundir
+    "se tira más" con "se vende más". Solo se reporta si la proporción de ese día es al menos
+    `factor` veces la de los demás días y hubo merma ese día en al menos `minimo_dias` semanas.
+    """
+    desde = (hoy() - timedelta(weeks=semanas)).isoformat()
+    merma = all_(con, """SELECT date(m.fecha_hora) d, SUM(m.cantidad) q FROM mermas m JOIN productos p ON p.id = m.producto_id
+                        WHERE p.nombre = ? AND m.fecha_hora >= ? GROUP BY d""", (nombre, desde))
+    venta = all_(con, """SELECT v.fecha d, SUM(v.cantidad) q FROM ventas v JOIN productos p ON p.id = v.producto_id
+                        WHERE p.nombre = ? AND v.fecha >= ? GROUP BY d""", (nombre, desde))
+    m_dia, v_dia, veces_con_merma = defaultdict(float), defaultdict(float), defaultdict(int)
+    for f in merma:
+        wd = date.fromisoformat(f["d"]).weekday()
+        m_dia[wd] += f["q"]
+        veces_con_merma[wd] += 1
+    for f in venta:
+        v_dia[date.fromisoformat(f["d"]).weekday()] += f["q"]
+    tasas = {d: m_dia[d] / v_dia[d] for d in range(7) if v_dia[d] > 0}
+    if not tasas:
+        return None
+    pico = max(tasas, key=tasas.get)
+    resto = [t for d, t in tasas.items() if d != pico]
+    promedio = sum(resto) / len(resto) if resto else 0
+    if veces_con_merma[pico] < minimo_dias or promedio <= 0 or tasas[pico] < factor * promedio:
+        return None
+    veces = tasas[pico] / promedio
+    anterior = DIAS_PLURAL[(pico - 1) % 7]
+    return {"dia": pico, "veces": veces,
+            "texto": f"Los {DIAS_PLURAL[pico]} se tira {veces:.1f} veces más {nombre.lower()} (en proporción a lo que vendes) "
+                     f"que el resto de la semana: compra menos los {anterior}."}
 
 
 def gastos_fijos_mensuales(con):
@@ -268,7 +302,7 @@ def clientes_perdidos(con):
     hoy_ = hoy()
     desde = (hoy_ - timedelta(days=120)).isoformat()
     resultado = []
-    for c in all_(con, "SELECT * FROM clientes"):
+    for c in all_(con, "SELECT * FROM clientes WHERE tipo != 'generico'"):
         fechas = [date.fromisoformat(f["fecha"]) for f in all_(con,
                   "SELECT DISTINCT fecha FROM pedidos WHERE cliente_id = ? AND fecha >= ? AND estado != 'cancelado' ORDER BY fecha",
                   (c["id"], desde))]

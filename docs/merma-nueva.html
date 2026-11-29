@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F6F4EF">
-<title>Registrar merma · Carnicería y Verdulería El Fresno</title>
+<title>Registrar merma · Carnicería Chapala</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/app.css">
+<link rel="icon" type="image/png" href="static/favicon.png">
+<link rel="apple-touch-icon" href="static/icono.png">
 </head>
 <body>
 <main class="app">
@@ -15,7 +17,7 @@
     
   
   
-<div class="fila entre"><a class="volver" href="registrar.html">Cerrar</a><span class="chico muted">Hoy: 12 registros · $698</span></div>
+<div class="fila entre"><a class="volver" href="registrar.html">Cerrar</a><span class="chico muted">Hoy: 13 registros · $716</span></div>
 <h1>Registrar merma</h1>
 <form method="post" enctype="multipart/form-data" id="merma" style="display: flex; flex-direction: column; gap: 12px">
   
@@ -24,12 +26,15 @@
     <div class="chips" role="group" aria-label="Empleado"><label class="chip"><input type="radio" name="empleado_id" value="2" >Beto</label><label class="chip"><input type="radio" name="empleado_id" value="5" >Juan</label><label class="chip"><input type="radio" name="empleado_id" value="3" >Luis</label><label class="chip"><input type="radio" name="empleado_id" value="8" checked>Lupita</label><label class="chip"><input type="radio" name="empleado_id" value="6" >Mari</label><label class="chip"><input type="radio" name="empleado_id" value="4" >Pepe</label><label class="chip"><input type="radio" name="empleado_id" value="7" >Sofi</label><label class="chip"><input type="radio" name="empleado_id" value="1" >Toño</label></div>
   </section>
   <section class="card pad" style="display: flex; flex-direction: column; gap: 10px">
-    <label class="oculto" for="producto">Producto</label>
-    <select id="producto" name="producto_id" class="caja" required>
-      <option value="">Elige el producto</option>
-      <option value="11" data-unidad="kg" data-costo="48.0" data-stock="10.1">Aguacate</option><option value="3" data-unidad="kg" data-costo="232.0" data-stock="7.4">Arrachera</option><option value="1" data-unidad="kg" data-costo="200.0" data-stock="77.8">Bistec de res</option><option value="10" data-unidad="kg" data-costo="15.0" data-stock="62.7">Cebolla</option><option value="13" data-unidad="kg" data-costo="28.0" data-stock="10.5">Chile serrano</option><option value="6" data-unidad="kg" data-costo="90.0" data-stock="12.0">Chorizo</option><option value="5" data-unidad="kg" data-costo="105.0" data-stock="23.2">Chuleta de cerdo</option><option value="14" data-unidad="manojo" data-costo="6.0" data-stock="22.0">Cilantro</option><option value="4" data-unidad="kg" data-costo="114.0" data-stock="18.3">Costilla de cerdo</option><option value="9" data-unidad="kg" data-costo="20.0" data-stock="87.1">Jitomate</option><option value="12" data-unidad="kg" data-costo="25.0" data-stock="23.5">Limón</option><option value="2" data-unidad="kg" data-costo="120.0" data-stock="38.4">Molida de res</option><option value="15" data-unidad="kg" data-costo="17.0" data-stock="47.7">Papa</option><option value="7" data-unidad="kg" data-costo="106.0" data-stock="37.3">Pechuga de pollo</option><option value="8" data-unidad="kg" data-costo="55.0" data-stock="28.9">Pierna y muslo</option>
-    </select>
-    <div class="chips"><span class="chico muted" style="align-self: center">Frecuentes:</span><button type="button" class="chip" data-elegir="13" style="min-height: 34px">Chile serrano</button><button type="button" class="chip" data-elegir="4" style="min-height: 34px">Costilla de cerdo</button><button type="button" class="chip" data-elegir="9" style="min-height: 34px">Jitomate</button><button type="button" class="chip" data-elegir="15" style="min-height: 34px">Papa</button></div>
+    <label class="oculto" for="buscar">Buscar producto</label>
+    <div class="buscador"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>
+</svg><input id="buscar" type="search" placeholder="Busca el producto: cil, jito, bistec…" autocomplete="off" enterkeyhint="done"></div>
+    <input type="hidden" name="producto_id" id="producto" value="">
+    <div id="elegido" class="elegido" hidden><span class="crece"><span class="t" id="elegido-nombre"></span><span class="d" id="elegido-info"></span></span><button type="button" class="btn chico" id="cambiar">Cambiar</button></div>
+    <div id="resultados" class="chips" role="listbox" aria-label="Productos">
+      <button type="button" class="chip" role="option" data-id="11" data-nombre="Aguacate" data-unidad="kg" data-costo="48.0" data-stock="10.1" data-frecuente="0" style="min-height: 38px">Aguacate</button><button type="button" class="chip" role="option" data-id="3" data-nombre="Arrachera" data-unidad="kg" data-costo="232.0" data-stock="7.4" data-frecuente="0" style="min-height: 38px">Arrachera</button><button type="button" class="chip" role="option" data-id="1" data-nombre="Bistec de res" data-unidad="kg" data-costo="200.0" data-stock="77.8" data-frecuente="1" style="min-height: 38px">Bistec de res</button><button type="button" class="chip" role="option" data-id="10" data-nombre="Cebolla" data-unidad="kg" data-costo="15.0" data-stock="61.5" data-frecuente="0" style="min-height: 38px">Cebolla</button><button type="button" class="chip" role="option" data-id="13" data-nombre="Chile serrano" data-unidad="kg" data-costo="28.0" data-stock="10.5" data-frecuente="1" style="min-height: 38px">Chile serrano</button><button type="button" class="chip" role="option" data-id="6" data-nombre="Chorizo" data-unidad="kg" data-costo="90.0" data-stock="12.0" data-frecuente="0" style="min-height: 38px">Chorizo</button><button type="button" class="chip" role="option" data-id="5" data-nombre="Chuleta de cerdo" data-unidad="kg" data-costo="105.0" data-stock="23.2" data-frecuente="0" style="min-height: 38px">Chuleta de cerdo</button><button type="button" class="chip" role="option" data-id="14" data-nombre="Cilantro" data-unidad="manojo" data-costo="6.0" data-stock="22.0" data-frecuente="0" style="min-height: 38px">Cilantro</button><button type="button" class="chip" role="option" data-id="4" data-nombre="Costilla de cerdo" data-unidad="kg" data-costo="114.0" data-stock="18.3" data-frecuente="1" style="min-height: 38px">Costilla de cerdo</button><button type="button" class="chip" role="option" data-id="9" data-nombre="Jitomate" data-unidad="kg" data-costo="20.0" data-stock="87.1" data-frecuente="1" style="min-height: 38px">Jitomate</button><button type="button" class="chip" role="option" data-id="12" data-nombre="Limón" data-unidad="kg" data-costo="25.0" data-stock="23.5" data-frecuente="1" style="min-height: 38px">Limón</button><button type="button" class="chip" role="option" data-id="2" data-nombre="Molida de res" data-unidad="kg" data-costo="120.0" data-stock="38.4" data-frecuente="0" style="min-height: 38px">Molida de res</button><button type="button" class="chip" role="option" data-id="15" data-nombre="Papa" data-unidad="kg" data-costo="17.0" data-stock="47.7" data-frecuente="1" style="min-height: 38px">Papa</button><button type="button" class="chip" role="option" data-id="7" data-nombre="Pechuga de pollo" data-unidad="kg" data-costo="106.0" data-stock="37.3" data-frecuente="0" style="min-height: 38px">Pechuga de pollo</button><button type="button" class="chip" role="option" data-id="8" data-nombre="Pierna y muslo" data-unidad="kg" data-costo="55.0" data-stock="28.9" data-frecuente="0" style="min-height: 38px">Pierna y muslo</button>
+    </div>
+    <p class="chico muted" id="sin-resultados" hidden>No hay productos con ese nombre.</p>
   </section>
   <section class="card pad fila entre">
     <button type="button" class="redondo" style="width: 56px; height: 56px; border-radius: 28px; background: #fff; border: 1px solid var(--borde); color: var(--tinta)" id="menos" aria-label="Quitar"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -49,7 +54,7 @@
 </svg><span class="crece">Foto (opcional)</span><input type="file" name="foto" accept="image/*" capture="environment"></label>
   
   <section class="card"><h2 class="etiqueta" style="margin: 4px">Lo último de hoy</h2><div class="lista">
-    <div class="item"><span class="crece"><span class="t">Arrachera · 0.1 kg</span><span class="d">Recorte de despiece · Pepe · 17:34</span></span><span class="fuerte">$23</span></div><div class="item"><span class="crece"><span class="t">Aguacate · 1.1 kg</span><span class="d">Se echó a perder · Lupita · 16:25</span></span><span class="fuerte">$53</span></div><div class="item"><span class="crece"><span class="t">Molida de res · 0.7 kg</span><span class="d">Recorte de despiece · Pepe · 13:15</span></span><span class="fuerte">$84</span></div><div class="item"><span class="crece"><span class="t">Limón · 1.1 kg</span><span class="d">Se maltrató · Lupita · 13:09</span></span><span class="fuerte">$28</span></div><div class="item"><span class="crece"><span class="t">Pechuga de pollo · 1.2 kg</span><span class="d">Caducó · Pepe · 11:04</span></span><span class="fuerte">$127</span></div>
+    <div class="item"><span class="crece"><span class="t">Cebolla · 1.2 kg</span><span class="d">Se echó a perder · Lupita · 19:45</span></span><span class="fuerte">$18</span></div><div class="item"><span class="crece"><span class="t">Arrachera · 0.1 kg</span><span class="d">Recorte de despiece · Pepe · 17:34</span></span><span class="fuerte">$23</span></div><div class="item"><span class="crece"><span class="t">Aguacate · 1.1 kg</span><span class="d">Se echó a perder · Lupita · 16:25</span></span><span class="fuerte">$53</span></div><div class="item"><span class="crece"><span class="t">Molida de res · 0.7 kg</span><span class="d">Recorte de despiece · Pepe · 13:15</span></span><span class="fuerte">$84</span></div><div class="item"><span class="crece"><span class="t">Limón · 1.1 kg</span><span class="d">Se maltrató · Lupita · 13:09</span></span><span class="fuerte">$28</span></div>
   </div></section>
   
   <div class="pie"><div class="dentro"><button class="btn primario crece" type="submit">Guardar y descontar del inventario</button></div></div>
@@ -60,20 +65,49 @@
 
 <script>
 (function () {
-  const sel = document.getElementById('producto'), q = document.getElementById('cantidad');
-  function pinta() {
-    const op = sel.selectedOptions[0];
-    const u = op && op.dataset.unidad ? op.dataset.unidad : 'kg';
-    document.getElementById('unidad').textContent = u === 'kg' ? 'kg' : (u === 'manojo' ? 'man.' : 'pza');
-    q.step = u === 'kg' ? '0.1' : '1';
-    const c = op && op.dataset.costo ? parseFloat(op.dataset.costo) : 0;
-    document.getElementById('perdida').textContent = c ? 'Pérdida aprox. $' + Math.round((parseFloat(q.value) || 0) * c) + ' · quedan ' + op.dataset.stock + ' ' + document.getElementById('unidad').textContent : 'Elige un producto';
+  const campo = document.getElementById('producto'), q = document.getElementById('cantidad');
+  const buscar = document.getElementById('buscar'), res = document.getElementById('resultados');
+  const botones = [...res.querySelectorAll('[data-id]')];
+  const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let elegido = null;
+  function filtra() {
+    const t = norm(buscar.value.trim());
+    let n = 0;
+    botones.forEach(b => {
+      // sin texto: se ven los frecuentes; con texto: todo lo que coincida en cualquier palabra
+      const ok = t ? norm(b.dataset.nombre).split(/\s+/).some(w => w.startsWith(t)) || norm(b.dataset.nombre).includes(t)
+                   : b.dataset.frecuente === '1';
+      b.hidden = !ok; if (ok) n++;
+    });
+    if (!t && n === 0) botones.forEach(b => { b.hidden = false; n++; });
+    document.getElementById('sin-resultados').hidden = n > 0;
   }
-  const paso = () => (sel.selectedOptions[0] && sel.selectedOptions[0].dataset.unidad !== 'kg') ? 1 : 0.1;
+  function elige(b) {
+    elegido = b; campo.value = b ? b.dataset.id : '';
+    document.getElementById('elegido').hidden = !b;
+    buscar.parentElement.hidden = !!b; res.hidden = !!b;
+    if (b) { document.getElementById('elegido-nombre').textContent = b.dataset.nombre; }
+    else { buscar.value = ''; filtra(); buscar.focus(); }
+    pinta();
+  }
+  function unidad() { const u = elegido ? elegido.dataset.unidad : 'kg'; return u === 'kg' ? 'kg' : (u === 'manojo' ? 'man.' : 'pza'); }
+  function pinta() {
+    document.getElementById('unidad').textContent = unidad();
+    q.step = unidad() === 'kg' ? '0.1' : '1';
+    const c = elegido ? parseFloat(elegido.dataset.costo) : 0;
+    const txt = elegido ? 'Pérdida aprox. $' + Math.round((parseFloat(q.value) || 0) * c) + ' · quedan ' + elegido.dataset.stock + ' ' + unidad() : 'Elige un producto';
+    document.getElementById('perdida').textContent = txt;
+    if (elegido) document.getElementById('elegido-info').textContent = 'Hay ' + elegido.dataset.stock + ' ' + unidad() + ' · cuesta $' + c + ' / ' + unidad();
+  }
+  const paso = () => (elegido && elegido.dataset.unidad !== 'kg') ? 1 : 0.1;
   document.getElementById('mas').onclick = () => { q.value = (Math.round(((parseFloat(q.value) || 0) + paso()) * 10) / 10); pinta(); };
   document.getElementById('menos').onclick = () => { q.value = Math.max(paso(), Math.round(((parseFloat(q.value) || 0) - paso()) * 10) / 10); pinta(); };
-  document.querySelectorAll('[data-elegir]').forEach(b => b.onclick = () => { sel.value = b.dataset.elegir; pinta(); });
-  sel.onchange = pinta; q.oninput = pinta; pinta();
+  botones.forEach(b => b.onclick = () => elige(b));
+  document.getElementById('cambiar').onclick = () => elige(null);
+  buscar.oninput = filtra;
+  buscar.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const v = botones.filter(b => !b.hidden); if (v.length === 1 || (v.length && buscar.value)) elige(v[0]); } };
+  document.getElementById('merma').addEventListener('submit', e => { if (!campo.value) { e.preventDefault(); buscar.focus(); document.getElementById('perdida').textContent = 'Primero elige el producto'; } });
+  q.oninput = pinta; filtra(); pinta();
 })();
 </script>
 

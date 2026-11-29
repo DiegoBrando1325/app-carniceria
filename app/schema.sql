@@ -93,6 +93,8 @@ CREATE TABLE pedidos (
   direccion TEXT,
   lat REAL,
   lng REAL,
+  nombre_contacto TEXT,            -- para clientes genéricos: a nombre de quién va el pedido
+  telefono_contacto TEXT,
   levantado_por INTEGER REFERENCES empleados(id),
   preparado_por INTEGER REFERENCES empleados(id),
   ruta_id INTEGER REFERENCES rutas(id),

@@ -1,4 +1,4 @@
-"""Genera un negocio de ejemplo completo: Carnicería y Verdulería El Fresno (ficticio).
+"""Genera un negocio de ejemplo completo con datos ficticios (el nombre y el logo se configuran).
 
 Crea 120 días de historia que terminan ayer, para que la demostración siempre
 se vea al día: ventas cargadas con el mismo importador de CSV que usará el
@@ -13,6 +13,7 @@ from . import importador
 from .db import init_schema, set_config
 from .util import COLONIAS, a_hhmm, hoy
 
+NOMBRE_NEGOCIO = "Carnicería Chapala"
 DIAS_HISTORIA = 120
 ESCALA = 1.8   # tamaño del negocio
 
@@ -99,7 +100,8 @@ def generar(con, carpeta_datos=None, semilla=42):
     hoy_ = hoy()
     inicio = hoy_ - timedelta(days=DIAS_HISTORIA)
 
-    set_config(con, "negocio", "Carnicería y Verdulería El Fresno")
+    set_config(con, "negocio", NOMBRE_NEGOCIO)
+    set_config(con, "logo", "logo.png")
     set_config(con, "dueno", "Ramiro")
     set_config(con, "tienda_lat", "20.6762")
     set_config(con, "tienda_lng", "-103.3712")
@@ -369,7 +371,7 @@ def _comprobante_ejemplo(carpeta, nombre):
     dr.text((30, 140), "Transferencia SPEI enviada", fill="#1B1A18")
     dr.text((30, 200), "Importe", fill="#5F5B53")
     dr.text((30, 225), "$1,252.00 MXN", fill="#1B1A18")
-    dr.text((30, 290), "Beneficiario: Carnicería El Fresno", fill="#1B1A18")
+    dr.text((30, 290), f"Beneficiario: {NOMBRE_NEGOCIO}", fill="#1B1A18")
     dr.text((30, 330), "Concepto: Pedido Fonda Doña Tere", fill="#1B1A18")
     dr.text((30, 370), "Clave de rastreo: EJEMPLO0000001252", fill="#1B1A18")
     dr.text((30, 640), "IMAGEN DE EJEMPLO - NO ES UN COMPROBANTE REAL", fill="#A3302A")

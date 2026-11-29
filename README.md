@@ -47,3 +47,14 @@ Columnas: `fecha, hora, ticket, producto, cantidad, precio_unitario, total, meto
 - Mapa real de fondo y tiempos con tráfico (Google Routes u OSRM).
 - WhatsApp: hoy abre WhatsApp con el mensaje escrito (enlaces wa.me). Los envíos automáticos requieren la API de WhatsApp Cloud.
 - Usuarios y permisos por perfil, respaldos automáticos y despliegue en servidor.
+
+## Demo en GitHub Pages
+
+GitHub Pages no puede correr Python, así que se publica una copia estática de la demo en `docs/`:
+
+```bash
+python exportar_pages.py      # vuelve a generar docs/ con datos de prueba al día
+```
+
+En GitHub: Settings › Pages › Source: Deploy from a branch › rama `main`, carpeta `/docs` › Save.
+Se puede navegar todo; los formularios muestran un aviso en lugar de guardar.

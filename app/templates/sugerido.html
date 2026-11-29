@@ -4,8 +4,22 @@
 {% block contenido %}
 <a class="volver" href="{{ url_for('inventario.inventario') }}">{{ icono('atras') }}Inventario</a>
 <div><h1>Pedido sugerido</h1><p class="sub">Para el {{ dia|fecha_larga|lower }} · según el pronóstico y lo que te queda</p></div>
-{% if ejemplo %}
-<p class="aviso info">{{ icono('tendencia', 18) }}<span>{% if vs_promedio is not none and vs_promedio|abs > 0.05 %}Los {{ (dia|fecha_larga).split(' ')[0]|lower }} vendes {{ '%.0f'|format(vs_promedio|abs * 100) }}% {{ 'más' if vs_promedio > 0 else 'menos' }} que el promedio. {% endif %}Ejemplo: {{ ejemplo.producto.nombre|lower }}, pronóstico {{ ejemplo.pronostico|cantidad(ejemplo.producto.unidad) }} + {{ '%.0f'|format(ejemplo.producto.reserva * 100) }}% de reserva − te quedarán {{ ejemplo.quedara|cantidad(ejemplo.producto.unidad) }} = <strong>{{ ejemplo.pedir|cantidad(ejemplo.producto.unidad) }}</strong>.</span></p>
+{% if ejemplo and detalle %}{% set u = ejemplo.producto.unidad %}
+<section class="card pad" style="display: flex; flex-direction: column; gap: 4px">
+  <h2>Cómo se calcula · {{ ejemplo.producto.nombre|lower }}</h2>
+  <p class="chico muted" style="margin-bottom: 6px">Con el producto que más pesa en el pedido de mañana.</p>
+  <div class="lista" style="font-size: 14px">
+    <div class="fila entre" style="min-height: 40px"><span>Mañana {{ DIAS[dia.weekday()] }} vendes normalmente<span class="d">Promedio de los últimos 6 {{ DIAS_PLURAL[dia.weekday()] }}; pesan más los recientes</span></span><strong>{{ detalle.manana|cantidad(u) }}</strong></div>
+    <div class="fila entre" style="min-height: 40px"><span>+ Reserva por si se vende más ({{ '%.0f'|format(ejemplo.producto.reserva * 100) }}%)</span><strong>{{ detalle.reserva|cantidad(u) }}</strong></div>
+    <div class="fila entre" style="min-height: 40px; background: var(--arena); margin: 0 -8px; padding: 0 8px; border-radius: 8px"><span class="fuerte">= Necesitas tener mañana</span><strong>{{ (detalle.manana + detalle.reserva)|cantidad(u) }}</strong></div>
+    <div class="fila entre" style="min-height: 40px"><span>Hoy tienes en existencia</span><strong>{{ detalle.stock|cantidad(u) }}</strong></div>
+    <div class="fila entre" style="min-height: 40px"><span>− Lo que falta vender hoy<span class="d">Pronóstico de hoy menos lo ya vendido</span></span><strong>{{ detalle.falta_hoy|cantidad(u) }}</strong></div>
+    <div class="fila entre" style="min-height: 40px; background: var(--arena); margin: 0 -8px; padding: 0 8px; border-radius: 8px"><span class="fuerte">= Te quedará al cerrar hoy</span><strong>{{ detalle.quedara|cantidad(u) }}</strong></div>
+    {% if detalle.falta_hoy > detalle.stock + 0.05 %}<p class="aviso ambar chico" style="margin: 6px 0">{{ icono('alerta', 16) }}<span>Hoy te faltarán como {{ (detalle.falta_hoy - detalle.stock)|cantidad(u) }}: se va a agotar antes de cerrar.</span></p>{% endif %}
+    <div class="fila entre" style="min-height: 48px"><span class="fuerte" style="color: var(--rojo)">Pide: necesitas − te quedará</span><strong style="font-size: 18px; color: var(--rojo)">{{ detalle.pedir|cantidad(u) }}</strong></div>
+  </div>
+  {% if vs_promedio is not none and vs_promedio|abs > 0.05 %}<p class="chico muted" style="margin-top: 6px">Los {{ DIAS_PLURAL[dia.weekday()] }} la tienda vende {{ '%.0f'|format(vs_promedio|abs * 100) }}% {{ 'más' if vs_promedio > 0 else 'menos' }} que un día promedio.</p>{% endif %}
+</section>
 {% endif %}
 {% for g in grupos %}
 <section class="card pad" style="display: flex; flex-direction: column">

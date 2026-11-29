@@ -14,16 +14,50 @@
       <div class="fila" style="min-height: 54px; padding: 2px 4px">
         <span class="crece"><span style="display: block; font-weight: 650">{{ p.nombre }}</span>{% if sugerido.get(p.id) %}<span class="chico muted">sugerido {{ sugerido[p.id]|cantidad(p.unidad) }}</span>{% endif %}</span>
         <label class="oculto" for="q{{ p.id }}">Cantidad de {{ p.nombre }}</label>
-        <input id="q{{ p.id }}" class="caja" type="number" step="0.1" min="0" name="cant_{{ p.id }}" placeholder="{{ p.unidad }}" inputmode="decimal" style="width: 84px">
+        <input id="q{{ p.id }}" class="caja cant" type="number" step="0.1" min="0" name="cant_{{ p.id }}" placeholder="{{ p.unidad }}" inputmode="decimal" style="width: 84px">
         <label class="oculto" for="c{{ p.id }}">Costo de {{ p.nombre }}</label>
-        <input id="c{{ p.id }}" class="caja" type="number" step="0.5" min="0" name="costo_{{ p.id }}" value="{{ p.costo }}" inputmode="decimal" style="width: 84px">
+        <input id="c{{ p.id }}" class="caja costo" type="number" step="0.5" min="0" name="costo_{{ p.id }}" value="{{ p.costo }}" inputmode="decimal" style="width: 84px">
       </div>
     {% endfor %}
     </div>
   </section>
-  <label class="fila"><input type="checkbox" name="registrar_gasto" value="1" checked> Registrar también como gasto de hoy</label>
-  <label class="fila"><input type="checkbox" name="con_factura" value="1"> Trae factura</label>
+  <section class="card pad" style="display: flex; flex-direction: column; gap: 10px">
+    <div class="fila entre"><span class="fuerte">Total calculado</span><span class="fuerte" id="calculado">$0</span></div>
+    <label class="fila"><input type="checkbox" name="registrar_gasto" id="registrar-gasto" value="1" checked> Registrar también como gasto de hoy</label>
+    <div id="gasto" style="display: flex; flex-direction: column; gap: 8px">
+      <label class="campo" style="border: 1px solid var(--borde); border-radius: 12px; padding: 0 12px"><span style="white-space: nowrap">Monto pagado</span>
+        <span class="fila" style="gap: 4px">$<input type="number" name="monto_gasto" id="monto-gasto" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" style="width: 120px; text-align: right; font-weight: 700; font-size: 17px"></span></label>
+      <p class="chico muted" id="gasto-nota" style="margin: 0">Escribe lo que dice la nota o factura del proveedor. Se llena con el total calculado; cámbialo si hubo descuento, redondeo o flete.</p>
+      <label class="fila"><input type="checkbox" name="con_factura" value="1"> Trae factura</label>
+    </div>
+  </section>
   <div class="pie"><div class="dentro"><button class="btn primario crece" type="submit">Sumar al inventario</button></div></div>
 </form>
 {% endblock %}
 {% block pie %}{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const monto = document.getElementById('monto-gasto'), chk = document.getElementById('registrar-gasto');
+  let editado = false;
+  function calcula() {
+    let t = 0;
+    document.querySelectorAll('input.cant').forEach(q => {
+      const c = q.parentElement.querySelector('input.costo');
+      t += (parseFloat(q.value) || 0) * (parseFloat(c.value) || 0);
+    });
+    t = Math.round(t * 100) / 100;
+    document.getElementById('calculado').textContent = '$' + t.toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    if (!editado) monto.value = t ? t.toFixed(2) : '';
+    const dif = (parseFloat(monto.value) || 0) - t;
+    document.getElementById('gasto-nota').textContent = editado && t && Math.abs(dif) >= 0.5
+      ? 'Diferencia contra lo calculado: ' + (dif > 0 ? '+' : '−') + '$' + Math.abs(dif).toFixed(2)
+      : 'Escribe lo que dice la nota o factura del proveedor. Se llena con el total calculado; cámbialo si hubo descuento, redondeo o flete.';
+  }
+  function vista() { document.getElementById('gasto').hidden = !chk.checked; monto.required = chk.checked; }
+  monto.addEventListener('input', () => { editado = monto.value !== ''; calcula(); });
+  document.querySelectorAll('input.cant, input.costo').forEach(i => i.addEventListener('input', calcula));
+  chk.addEventListener('change', vista); vista(); calcula();
+})();
+</script>
+{% endblock %}

@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F6F4EF">
-<title>Nuevo pedido · Carnicería y Verdulería El Fresno</title>
+<title>Nuevo pedido · Carnicería Chapala</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/app.css">
+<link rel="icon" type="image/png" href="static/favicon.png">
+<link rel="apple-touch-icon" href="static/icono.png">
 </head>
 <body>
 <main class="app">
@@ -28,6 +30,7 @@
     <label class="campo"><span>Cliente</span>
       <select name="cliente_id" id="cliente">
         <option value="">Cliente nuevo…</option>
+        <option value="33" data-generico="1" data-saldo="0" data-limite="0" >Cliente genérico (sin registrar)</option>
         <option value="8" data-dir="Calle Libertad 2464, Mezquitán Country" data-saldo="0" data-limite="2500" >Birriería Don Chava</option><option value="3" data-dir="Calle Colomos 1002, Ladrón de Guevara" data-saldo="3091" data-limite="2500" >Cocina Económica Mary</option><option value="1" data-dir="Av. Chapultepec 2518, Jardines del Country" data-saldo="4688" data-limite="5000" >Fonda Doña Tere</option><option value="6" data-dir="Calle Libertad 2572, Moderna" data-saldo="0" data-limite="1500" >Lonchería Lupe</option><option value="7" data-dir="Av. Américas 1650, Chapalita" data-saldo="0" data-limite="3000" >Restaurante El Patio</option><option value="4" data-dir="Av. Patria 753, Providencia" data-saldo="1835" data-limite="3000" >Restaurante La Terraza</option><option value="10" data-dir="Av. Terranova 1238, Monraz" data-saldo="0" data-limite="0" >Sr. Alberto Ruiz</option><option value="22" data-dir="Av. Unión 2366, Ladrón de Guevara" data-saldo="0" data-limite="0" >Sr. Ernesto Ríos</option><option value="24" data-dir="Av. Pablo Neruda 113, Americana" data-saldo="0" data-limite="0" >Sr. Fernando Silva</option><option value="27" data-dir="Av. Patria 2553, Lafayette" data-saldo="0" data-limite="0" >Sr. Hugo Delgado</option><option value="13" data-dir="Calle Pedro Moreno 1993, Lafayette" data-saldo="0" data-limite="0" >Sr. Javier Núñez</option><option value="31" data-dir="Av. Unión 2261, Mezquitán Country" data-saldo="0" data-limite="0" >Sr. Jorge Salas</option><option value="17" data-dir="Av. Pablo Neruda 685, Jardines Alcalde" data-saldo="0" data-limite="0" >Sr. Miguel Hernández</option><option value="14" data-dir="Calle Morelos 2904, Arcos Vallarta" data-saldo="996" data-limite="1000" >Sr. Ramón Ortiz</option><option value="29" data-dir="Av. Chapultepec 450, Vallarta Norte" data-saldo="0" data-limite="0" >Sr. Raúl Mendoza</option><option value="19" data-dir="Calle Morelos 666, Santa Teresita" data-saldo="0" data-limite="0" >Sr. Óscar Vega</option><option value="30" data-dir="Calle Lope de Vega 625, Arcos Vallarta" data-saldo="0" data-limite="0" >Sra. Adriana Ramos</option><option value="26" data-dir="Av. Hidalgo 726, Moderna" data-saldo="0" data-limite="0" >Sra. Beatriz Navarro</option><option value="9" data-dir="Calle Morelos 1285, Providencia" data-saldo="658" data-limite="1000" >Sra. Carmen López</option><option value="21" data-dir="Av. Chapultepec 1676, Monraz" data-saldo="0" data-limite="0" >Sra. Diana Morales</option><option value="16" data-dir="Av. Guadalupe 970, Vallarta Norte" data-saldo="0" data-limite="0" >Sra. Elena Ruiz</option><option value="23" data-dir="Av. Unión 2725, Chapalita" data-saldo="0" data-limite="0" >Sra. Gabriela Torres</option><option value="20" data-dir="Av. Américas 726, Providencia" data-saldo="0" data-limite="0" >Sra. Laura Castillo</option><option value="15" data-dir="Calle Morelos 231, Italia Providencia" data-saldo="974" data-limite="1000" >Sra. Lucía Prieto</option><option value="25" data-dir="Av. Américas 2661, Jardines del Country" data-saldo="0" data-limite="0" >Sra. Mónica Reyes</option><option value="11" data-dir="Calle Libertad 1555, Chapalita" data-saldo="0" data-limite="0" >Sra. Patricia Gómez</option><option value="12" data-dir="Av. Chapultepec 2595, Americana" data-saldo="538" data-limite="800" >Sra. Rosa Medina</option><option value="18" data-dir="Av. Unión 2494, Del Fresno" data-saldo="0" data-limite="0" >Sra. Sandra Flores</option><option value="28" data-dir="Calle Libertad 1359, Italia Providencia" data-saldo="0" data-limite="0" >Sra. Teresa Campos</option><option value="32" data-dir="Av. Hidalgo 1376, Del Fresno" data-saldo="0" data-limite="0" >Sra. Verónica Luna</option><option value="5" data-dir="Av. Guadalupe 518, Santa Teresita" data-saldo="689" data-limite="2000" >Tacos Los Cuates</option><option value="2" data-dir="Calle Morelos 2169, Americana" data-saldo="860" data-limite="3000" >Taquería El Güero</option>
       </select>
       <span class="pill fiado" id="saldo" hidden></span>
@@ -37,6 +40,12 @@
       <label class="campo"><span>WhatsApp</span><input type="tel" name="nuevo_telefono" value="" placeholder="10 dígitos"></label>
       <label class="campo"><span>Calle y número</span><input type="text" name="nuevo_direccion" value=""></label>
       <label class="campo"><span>Colonia</span><input type="text" name="nuevo_colonia" value="" list="colonias"></label>
+    </div>
+    <div id="generico" class="lista" style="border-top: 1px solid var(--linea)" hidden>
+      <p class="muted chico" style="margin: 8px 0 0">Para clientes de paso. No se guarda en la lista de clientes ni puede quedar fiado.</p>
+      <label class="campo"><span>A nombre de</span><input type="text" name="contacto_nombre" value="" placeholder="Opcional" autocomplete="off"></label>
+      <label class="campo"><span>WhatsApp</span><input type="tel" name="contacto_telefono" value="" placeholder="Opcional · para avisarle"></label>
+      <label class="campo domicilio"><span>Colonia</span><input type="text" name="contacto_colonia" value="" list="colonias"></label>
     </div>
     <label class="campo domicilio" id="fila-dir" style="border-top: 1px solid var(--linea)"><span>Dirección</span><input type="text" name="direccion" id="direccion" value="" placeholder="Se usa la del cliente"></label>
     <div class="campo" style="border-top: 1px solid var(--linea)"><span id="hora-label">Entrega</span>
@@ -72,11 +81,11 @@
     <h2 class="etiqueta">Pago</h2>
     <div class="chips" role="group" aria-label="Estado del pago">
       
-      <label class="chip"><input type="radio" name="estado_pago" value="pagado" >Ya pagó</label>
+      <label class="chip" ><input type="radio" name="estado_pago" value="pagado" >Ya pagó</label>
       
-      <label class="chip"><input type="radio" name="estado_pago" value="por_cobrar" checked>Paga al recibir</label>
+      <label class="chip" ><input type="radio" name="estado_pago" value="por_cobrar" checked>Paga al recibir</label>
       
-      <label class="chip"><input type="radio" name="estado_pago" value="fiado" >Fiado</label>
+      <label class="chip" id=chip-fiado><input type="radio" name="estado_pago" value="fiado" >Fiado</label>
       
     </div>
     <div id="pago-detalle" class="card" style="display: flex; flex-direction: column; gap: 10px; background: var(--verde-claro); box-shadow: none">
@@ -127,11 +136,16 @@
     document.getElementById('hora-label').textContent = dom ? 'Entrega' : 'Recoge';
     const cli = document.getElementById('cliente');
     const op = cli.selectedOptions[0];
+    const gen = !!(op && op.dataset.generico);
     document.getElementById('nuevo').hidden = !!cli.value;
+    document.getElementById('generico').hidden = !gen;
     if (!cli.value) document.getElementById('fila-dir').hidden = true;
+    const fiado = f.querySelector('input[name=estado_pago][value=fiado]');
+    document.getElementById('chip-fiado').hidden = gen;
+    if (gen && fiado.checked) f.querySelector('input[name=estado_pago][value=por_cobrar]').checked = true;
     const saldo = document.getElementById('saldo');
     if (op && op.dataset.saldo && +op.dataset.saldo > 0) { saldo.hidden = false; saldo.textContent = 'Debe ' + fmt(+op.dataset.saldo); } else saldo.hidden = true;
-    document.getElementById('direccion').placeholder = op && op.dataset.dir ? op.dataset.dir : 'Calle, número y colonia';
+    document.getElementById('direccion').placeholder = op && op.dataset.dir ? op.dataset.dir : 'Calle y número';
     const pago = (f.querySelector('input[name=estado_pago]:checked') || {}).value;
     document.getElementById('pago-detalle').hidden = pago !== 'pagado';
     const t = total();

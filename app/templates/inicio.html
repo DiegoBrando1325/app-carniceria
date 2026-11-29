@@ -2,18 +2,19 @@
 {% set seccion = 'inicio' %}
 {% block titulo %}Inicio{% endblock %}
 {% block contenido %}
-<div class="fila entre">
+<div class="fila entre" style="gap: 12px">
   <div>
     <p class="eyebrow">{{ hoy|fecha_larga }}</p>
     <h1 style="font-size: 28px; margin-top: 2px">{{ saludo }}{% if dueno %}, {{ dueno }}{% endif %}</h1>
   </div>
+  <span class="logo-app" style="width: 84px; height: 68px"><img src="{{ url_for('static', filename='logo.png') }}" alt="{{ negocio }}"></span>
 </div>
 
 <a href="{{ url_for('negocio.tablero') }}" class="card oscura pad" style="display: flex; flex-direction: column; gap: 6px; text-decoration: none; border-radius: 22px">
   <span style="font-size: 12px; font-weight: 700; color: #F0B9A8; text-transform: uppercase; letter-spacing: .05em">Hoy se espera vender</span>
   <span class="fila" style="align-items: baseline; gap: 8px"><span style="font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: #fff">{{ pronostico|dinero }}</span><span class="muted" style="font-size: 13px">pronóstico de {{ (hoy|fecha_larga).split(' ')[0]|lower }}</span></span>
   {% if venta_ayer %}
-  <span style="font-size: 13px; color: #E4DFD5">Ayer vendiste <strong style="color: #fff">{{ venta_ayer|dinero }}</strong> en {{ tickets_ayer }} tickets{% if cambio is not none %}, {{ '%.0f'|format(cambio|abs) }}% {{ 'más' if cambio >= 0 else 'menos' }} que el mismo día de la semana pasada{% endif %}.</span>
+  <span style="font-size: 13px; color: #E4DFD5">Ayer vendiste <strong style="color: #fff">{{ venta_ayer|dinero }}</strong> en {{ tickets_ayer }} tickets{% if cambio is not none %}, {{ '%.0f'|format(cambio|abs) }}% {{ 'más' if cambio >= 0 else 'menos' }} que el {{ dia_ayer }} pasado{% endif %}.</span>
   {% endif %}
   {% if ultima %}<span class="fila chico" style="gap: 6px; color: #B9B3A8">{{ icono('ok', 14) }}Último corte cargado del punto de venta: {{ ultima.importado_en[11:16] }} del {{ ultima.importado_en|fecha_corta }}</span>{% endif %}
 </a>
