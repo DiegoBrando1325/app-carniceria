@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set seccion = 'inventario' %}
+{% block titulo %}Subir ventas{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('inventario.inventario') }}">{{ icono('atras') }}Inventario</a>
+<div><h1>Ventas del día</h1><p class="sub">Sube el archivo CSV que exporta tu punto de venta al hacer el corte. Las ventas se descuentan del inventario.</p></div>
+<form method="post" enctype="multipart/form-data" class="card pad" style="display: flex; flex-direction: column; gap: 12px">
+  {{ csrf() }}
+  <label class="archivo" style="min-height: 64px">{{ icono('archivo', 22) }}<span class="crece">Archivo de ventas (.csv)</span><input type="file" name="archivo" accept=".csv,text/csv" required></label>
+  <button class="btn primario" type="submit">Cargar ventas y hacer el corte</button>
+</form>
+<details class="card pad">
+  <summary class="fuerte">Qué columnas debe traer el archivo</summary>
+  <p class="chico" style="margin-top: 8px; line-height: 1.5">fecha, hora, ticket, producto, cantidad, precio_unitario, total, metodo_pago, canal. Se aceptan nombres parecidos (por ejemplo «artículo» o «importe»), separador coma o punto y coma, y fechas como 2026-11-28 o 28/11/2026. Si un producto viene escrito diferente, la app te pedirá a cuál corresponde.</p>
+  {% if ejemplo %}<p class="chico" style="margin-top: 8px"><a href="{{ url_for('inventario.descargar_ejemplo', nombre=ejemplo) }}">Descargar un archivo de ejemplo de hoy</a> (sirve para probar el botón).</p>{% endif %}
+</details>
+{% if historial %}
+<section class="card">
+  <h2 class="etiqueta" style="margin: 4px">Últimas cargas</h2>
+  <div class="lista">{% for h in historial %}
+    <div class="item"><span class="crece"><span class="t">{{ h.fecha_ventas|fecha_larga }}</span><span class="d">{{ h.filas }} renglones · cargado {{ h.importado_en|fecha_corta }} {{ h.importado_en[11:16] }}</span></span><span class="fuerte">{{ h.total|dinero }}</span></div>
+  {% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

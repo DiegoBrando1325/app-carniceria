@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set seccion = 'inicio' %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="fila entre">
+  <div>
+    <p class="eyebrow">{{ hoy|fecha_larga }}</p>
+    <h1 style="font-size: 28px; margin-top: 2px">{{ saludo }}{% if dueno %}, {{ dueno }}{% endif %}</h1>
+  </div>
+</div>
+
+<a href="{{ url_for('negocio.tablero') }}" class="card oscura pad" style="display: flex; flex-direction: column; gap: 6px; text-decoration: none; border-radius: 22px">
+  <span style="font-size: 12px; font-weight: 700; color: #F0B9A8; text-transform: uppercase; letter-spacing: .05em">Hoy se espera vender</span>
+  <span class="fila" style="align-items: baseline; gap: 8px"><span style="font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: #fff">{{ pronostico|dinero }}</span><span class="muted" style="font-size: 13px">pronóstico de {{ (hoy|fecha_larga).split(' ')[0]|lower }}</span></span>
+  {% if venta_ayer %}
+  <span style="font-size: 13px; color: #E4DFD5">Ayer vendiste <strong style="color: #fff">{{ venta_ayer|dinero }}</strong> en {{ tickets_ayer }} tickets{% if cambio is not none %}, {{ '%.0f'|format(cambio|abs) }}% {{ 'más' if cambio >= 0 else 'menos' }} que el mismo día de la semana pasada{% endif %}.</span>
+  {% endif %}
+  {% if ultima %}<span class="fila chico" style="gap: 6px; color: #B9B3A8">{{ icono('ok', 14) }}Último corte cargado del punto de venta: {{ ultima.importado_en[11:16] }} del {{ ultima.importado_en|fecha_corta }}</span>{% endif %}
+</a>
+
+<div class="grid3">
+  <a class="tile" href="{{ url_for('operacion.pedidos', f='preparar') }}"><b>{{ por_preparar }}</b><span>Por preparar</span></a>
+  <a class="tile" href="{{ url_for('operacion.pedidos', f='ruta') }}"><b>{{ en_ruta }}</b><span>En ruta</span></a>
+  <a class="tile" href="{{ url_for('operacion.pedidos', f='listos') }}"><b>{{ recoger_listos }}</b><span>Listos para recoger</span></a>
+</div>
+
+{% if por_rutear %}
+<a class="btn primario completo" href="{{ url_for('operacion.armar_rutas') }}" style="justify-content: flex-start">{{ icono('ruta') }}<span class="crece" style="text-align: left">Armar rutas con {{ por_rutear }} pedidos listos</span></a>
+{% endif %}
+
+{% if atencion %}
+<section class="card">
+  <h2 style="margin: 0 4px 2px">Requiere tu atención</h2>
+  <div class="lista">
+  {% for a in atencion %}
+    {% set clase = {'inventario': 'ic-rojo', 'merma': 'ic-ambar', 'fiado': 'ic-azul', 'pago': 'ic-verde'}[a.tipo] %}
+    {% set ic = {'inventario': 'caja', 'merma': 'bolsa', 'fiado': 'persona', 'pago': 'calendario'}[a.tipo] %}
+    <a class="item" href="{{ a.url }}"><span class="icono {{ clase }}">{{ icono(ic, 17, 1.9) }}</span><span class="crece"><span class="t">{{ a.titulo }}</span><span class="d">{{ a.detalle }}</span></span></a>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if rutas %}
+<section class="card">
+  <div class="fila entre" style="padding: 0 4px"><h2>Rutas en curso</h2><a href="{{ url_for('operacion.pedidos', f='ruta') }}" class="chico fuerte" style="text-decoration: none">Ver pedidos</a></div>
+  <div class="lista">
+  {% for r in rutas %}
+    <a class="item" href="{{ url_for('operacion.ruta', ruta_id=r.ruta.id) }}">
+      <span class="icono" style="border-radius: 10px; background: var(--tinta); color: #fff; font-weight: 800; font-size: 13px">{{ loop.index }}</span>
+      <span class="crece"><span class="t">{{ r.ruta.chofer or r.ruta.carro }}{% if r.ruta.ayudante %} y {{ r.ruta.ayudante }}{% endif %} · {{ r.entregados }} de {{ r.total_paradas }} entregados</span>
+        <span class="fila" style="gap: 6px; margin-top: 4px"><span class="barra crece"><span style="width: {{ (r.entregados / r.total_paradas * 100) if r.total_paradas else 0 }}%"></span></span><span class="chico muted">cobrado {{ r.cobrado|dinero }}</span></span></span>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+<p class="demo">Datos de prueba de un negocio ficticio</p>
+{% endblock %}

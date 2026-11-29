@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% set seccion = 'inventario' %}
+{% block titulo %}Pedido sugerido{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('inventario.inventario') }}">{{ icono('atras') }}Inventario</a>
+<div><h1>Pedido sugerido</h1><p class="sub">Para el {{ dia|fecha_larga|lower }} · según el pronóstico y lo que te queda</p></div>
+{% if ejemplo %}
+<p class="aviso info">{{ icono('tendencia', 18) }}<span>{% if vs_promedio is not none and vs_promedio|abs > 0.05 %}Los {{ (dia|fecha_larga).split(' ')[0]|lower }} vendes {{ '%.0f'|format(vs_promedio|abs * 100) }}% {{ 'más' if vs_promedio > 0 else 'menos' }} que el promedio. {% endif %}Ejemplo: {{ ejemplo.producto.nombre|lower }}, pronóstico {{ ejemplo.pronostico|cantidad(ejemplo.producto.unidad) }} + {{ '%.0f'|format(ejemplo.producto.reserva * 100) }}% de reserva − te quedarán {{ ejemplo.quedara|cantidad(ejemplo.producto.unidad) }} = <strong>{{ ejemplo.pedir|cantidad(ejemplo.producto.unidad) }}</strong>.</span></p>
+{% endif %}
+{% for g in grupos %}
+<section class="card pad" style="display: flex; flex-direction: column">
+  <div class="fila entre"><h2>{{ g.proveedor.nombre }}</h2><span class="fuerte">{{ g.total|dinero }}</span></div>
+  <span class="chico muted" style="margin-bottom: 4px">{{ g.proveedor.entrega_nota }}</span>
+  <div class="lista">{% for i in g['items'] %}<div class="fila entre" style="min-height: 38px"><span>{{ i.producto.nombre }}</span><span class="fuerte">{{ i.pedir|cantidad(i.producto.unidad) }}</span></div>{% endfor %}</div>
+  {% set lineas = [] %}{% for i in g['items'] %}{% set _ = lineas.append('- ' ~ i.producto.nombre ~ ': ' ~ (i.pedir|cantidad(i.producto.unidad))) %}{% endfor %}
+  <a class="btn {{ 'negro' if g.proveedor.tipo != 'verdura' else '' }}" style="margin-top: 8px" target="_blank" rel="noopener"
+     href="{{ wa(g.proveedor.telefono, 'Hola, buen día. Le encargo para mañana:\n' ~ lineas|join('\n') ~ '\nGracias. ' ~ negocio) }}">{{ icono('whatsapp', 18) }}{{ 'Enviar por WhatsApp' if g.proveedor.tipo != 'verdura' else 'Mandarme la lista por WhatsApp' }}</a>
+</section>
+{% else %}
+<p class="aviso ok">{{ icono('ok', 18) }}<span>Con lo que tienes alcanza para mañana. No hace falta pedir.</span></p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set seccion = 'negocio' %}
+{% block titulo %}Gasto o pago{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('operacion.registrar') }}">Cerrar</a>
+<h1>Gasto o pago</h1>
+<form method="post" style="display: flex; flex-direction: column; gap: 12px" id="gasto">
+  {{ csrf() }}
+  <div class="seg" role="group" aria-label="Cuándo">
+    <label><input type="radio" name="cuando" value="hoy" checked>Lo pagué hoy</label>
+    <label><input type="radio" name="cuando" value="despues">Lo pago después</label>
+  </div>
+  <section class="card" style="padding: 2px 14px">
+    <label class="campo"><span>Concepto</span><input type="text" name="concepto" required placeholder="Ej. Luz (CFE), gas, refacción"></label>
+    <label class="campo" style="border-top: 1px solid var(--linea)"><span>Monto</span><input type="number" name="monto" step="1" min="1" required inputmode="decimal"></label>
+    <label class="campo" style="border-top: 1px solid var(--linea)"><span>Categoría</span><select name="categoria">{% for k, v in CATEGORIAS.items() %}<option value="{{ k }}" {{ 'selected' if k == 'servicios' }}>{{ v }}</option>{% endfor %}</select></label>
+    <div class="despues lista" style="border-top: 1px solid var(--linea)">
+      <label class="campo"><span>Vence</span><input type="date" name="fecha" value="{{ hoy.isoformat() }}"></label>
+      <label class="campo"><span>Se repite</span><select name="recurrencia"><option value="">No</option><option value="semanal">Cada semana</option><option value="quincenal">Cada quincena</option><option value="mensual">Cada mes</option><option value="bimestral">Cada dos meses</option></select></label>
+    </div>
+  </section>
+  <label class="fila"><input type="checkbox" name="con_factura" value="1"> Lleva factura</label>
+  <label class="fila hoy"><input type="checkbox" name="factura_recibida" value="1"> Ya tengo la factura</label>
+  <div class="pie"><div class="dentro"><button class="btn primario crece" type="submit">Guardar</button></div></div>
+</form>
+{% endblock %}
+{% block pie %}{% endblock %}
+{% block scripts %}
+<script>
+(function () { const f = document.getElementById('gasto');
+  const v = () => { const d = f.cuando.value === 'despues'; document.querySelectorAll('.despues').forEach(e => e.hidden = !d); document.querySelectorAll('.hoy').forEach(e => e.hidden = d); };
+  f.addEventListener('change', v); v(); })();
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set seccion = 'negocio' %}
+{% block titulo %}Reporte para el contador{% endblock %}
+{% block contenido %}
+<div class="fila entre"><a class="volver" href="{{ url_for('negocio.tablero') }}">{{ icono('atras') }}Negocio</a><a class="chico fuerte" style="text-decoration: none" href="{{ url_for('negocio.contador', mes=anterior) }}">Mes anterior</a></div>
+<div><h1>Reporte para tu contador</h1><p class="sub">{{ mes|capitalize }} {{ ini.year }} · del {{ ini.day }} al {{ fin.day }}{% if es_actual %} (mes en curso){% endif %}</p></div>
+<section class="card" style="padding: 6px 14px">
+  <div class="lista">
+    {% for t, d, v in [('Ventas', 'Del punto de venta', rep.ventas), ('Gastos con factura', 'Proveedores, renta, luz y agua', rep.con_factura), ('Gastos sin factura', 'Compras en Abastos, gas y otros', rep.sin_factura), ('Sueldos pagados', 'Quincenas del mes', rep.sueldos), ('Fiado por cobrar', 'Vendido pero aún no cobrado', fiado)] %}
+    <div class="fila entre" style="min-height: 52px"><span><span style="display: block; font-size: 14.5px; font-weight: 650">{{ t }}</span><span class="chico muted">{{ d }}</span></span><span style="font-size: 16px; font-weight: 800">{{ v|dinero }}</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% if rep.por_metodo %}
+<section class="card pad">
+  <h2>Ventas por forma de pago</h2>
+  <table class="simple" style="margin-top: 6px">{% for m in rep.por_metodo %}<tr><td>{{ m.m|capitalize }}</td><td class="derecha fuerte">{{ m.t|dinero }}</td></tr>{% endfor %}</table>
+</section>
+{% endif %}
+<section class="card pad" style="display: flex; flex-direction: column; gap: 8px">
+  <div class="fila entre"><h2>Facturas de proveedores</h2><span class="fuerte chico" style="color: {{ 'var(--ambar)' if rep.faltan else 'var(--verde)' }}">{{ rep.total_facturas - rep.faltan|length }} de {{ rep.total_facturas }}</span></div>
+  <span class="barra" style="height: 8px"><span style="width: {{ ((rep.total_facturas - rep.faltan|length) / rep.total_facturas * 100) if rep.total_facturas else 100 }}%; background: var(--verde)"></span></span>
+  <div class="lista">
+  {% for g in rep.faltan %}
+    <div class="fila" style="min-height: 48px">
+      <span class="crece chico">Falta: {{ g.proveedor or g.concepto }}, {{ g.fecha|fecha_corta }} · {{ g.monto|dinero }}</span>
+      {% if g.telefono %}<a class="chico fuerte" style="text-decoration: none" target="_blank" rel="noopener" href="{{ wa(g.telefono, 'Hola, buen día. ¿Me puede enviar la factura de la compra del ' ~ (g.fecha|fecha_corta) ~ ' por ' ~ (g.monto|dinero) ~ '? Gracias. ' ~ negocio) }}">Pedirla</a>{% endif %}
+      <form method="post" action="{{ url_for('negocio.factura_recibida', gasto_id=g.id) }}">{{ csrf() }}<input type="hidden" name="volver" value="{{ request.full_path }}"><button class="btn chico" type="submit">Ya llegó</button></form>
+    </div>
+  {% else %}<p class="chico muted">Todas las facturas del mes están completas.</p>{% endfor %}
+  </div>
+</section>
+<p class="aviso info">{{ icono('info', 18) }}<span>La app ordena la información del mes; la declaración la presenta tu contador.</span></p>
+<div class="pie"><div class="dentro">
+  <a class="btn" href="{{ url_for('negocio.contador_excel', mes=ini.strftime('%Y-%m')) }}">{{ icono('bajar', 18, 1.9) }}Excel</a>
+  <a class="btn primario crece" href="mailto:{{ correo }}?subject={{ ('Reporte de ' ~ mes ~ ' ' ~ ini.year ~ ' · ' ~ negocio)|urlencode }}&body={{ ('Hola, le comparto el reporte de ' ~ mes ~ '. Adjunto el Excel descargado de la app.')|urlencode }}">Enviar a {{ contador }}</a>
+</div></div>
+{% endblock %}
+{% block pie %}{% endblock %}

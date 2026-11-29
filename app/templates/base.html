@@ -1,0 +1,32 @@
+{% from "_iconos.html" import icono %}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<title>{% block titulo %}Mostrador{% endblock %} · {{ negocio }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<main class="app">
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for tipo, m in mensajes %}
+      <p class="aviso {{ 'ok' if tipo == 'ok' else 'error' }}" role="status">{{ icono('ok' if tipo == 'ok' else 'alerta', 18) }}<span>{{ m }}</span></p>
+    {% endfor %}
+  {% endwith %}
+  {% block contenido %}{% endblock %}
+</main>
+{% block pie %}
+<nav class="nav" aria-label="Navegación principal"><div class="dentro">
+  <a href="{{ url_for('operacion.inicio') }}" {% if seccion == 'inicio' %}class="on" aria-current="page"{% endif %}>{{ icono('inicio', 23) }}Inicio</a>
+  <a href="{{ url_for('operacion.pedidos') }}" {% if seccion == 'pedidos' %}class="on" aria-current="page"{% endif %}>{{ icono('pedidos', 23) }}Pedidos</a>
+  <a href="{{ url_for('operacion.registrar') }}" class="mas" aria-label="Registrar">{{ icono('mas', 28, 2.2) }}</a>
+  <a href="{{ url_for('inventario.inventario') }}" {% if seccion == 'inventario' %}class="on" aria-current="page"{% endif %}>{{ icono('caja', 23) }}Inventario</a>
+  <a href="{{ url_for('negocio.tablero') }}" {% if seccion == 'negocio' %}class="on" aria-current="page"{% endif %}>{{ icono('negocio', 23) }}Negocio</a>
+</div></nav>
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

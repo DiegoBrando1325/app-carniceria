@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar merma{% endblock %}
+{% block contenido %}
+<div class="fila entre"><a class="volver" href="{{ url_for('operacion.registrar') }}">Cerrar</a><span class="chico muted">Hoy: {{ registros }} registros · {{ costo_hoy|dinero }}</span></div>
+<h1>Registrar merma</h1>
+<form method="post" enctype="multipart/form-data" id="merma" style="display: flex; flex-direction: column; gap: 12px">
+  {{ csrf() }}
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 class="etiqueta">¿Quién registra?</h2>
+    <div class="chips" role="group" aria-label="Empleado">{% for e in empleados %}<label class="chip"><input type="radio" name="empleado_id" value="{{ e.id }}" {{ 'checked' if e.rol == 'verdura' }}>{{ e.nombre }}</label>{% endfor %}</div>
+  </section>
+  <section class="card pad" style="display: flex; flex-direction: column; gap: 10px">
+    <label class="oculto" for="producto">Producto</label>
+    <select id="producto" name="producto_id" class="caja" required>
+      <option value="">Elige el producto</option>
+      {% for p in productos %}<option value="{{ p.id }}" data-unidad="{{ p.unidad }}" data-costo="{{ p.costo }}" data-stock="{{ stock.get(p.id, 0)|round(1) }}">{{ p.nombre }}</option>{% endfor %}
+    </select>
+    {% if frecuentes %}<div class="chips"><span class="chico muted" style="align-self: center">Frecuentes:</span>{% for f in frecuentes %}<button type="button" class="chip" data-elegir="{{ f.id }}" style="min-height: 34px">{{ f.nombre }}</button>{% endfor %}</div>{% endif %}
+  </section>
+  <section class="card pad fila entre">
+    <button type="button" class="redondo" style="width: 56px; height: 56px; border-radius: 28px; background: #fff; border: 1px solid var(--borde); color: var(--tinta)" id="menos" aria-label="Quitar"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div class="derecha" style="text-align: center">
+      <label class="oculto" for="cantidad">Cantidad</label>
+      <span class="fila" style="justify-content: center; gap: 4px"><input id="cantidad" name="cantidad" type="number" step="0.1" min="0.1" value="1" inputmode="decimal" required style="width: 96px; border: 0; font-size: 36px; font-weight: 800; text-align: right; background: transparent"><span id="unidad" style="font-size: 22px; font-weight: 700">kg</span></span>
+      <span class="chico muted" id="perdida" role="status">Elige un producto</span>
+    </div>
+    <button type="button" class="redondo" style="width: 56px; height: 56px; border-radius: 28px; background: var(--tinta); color: #fff" id="mas" aria-label="Agregar">{{ icono('mas', 24, 2.4) }}</button>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 class="etiqueta">¿Por qué?</h2>
+    <div class="chips" role="group" aria-label="Motivo">{% for v, t in MOTIVOS.items() %}<label class="chip"><input type="radio" name="motivo" value="{{ v }}" required {{ 'checked' if loop.first }}>{{ t }}</label>{% endfor %}</div>
+  </section>
+  <label class="archivo">{{ icono('foto', 20) }}<span class="crece">Foto (opcional)</span><input type="file" name="foto" accept="image/*" capture="environment"></label>
+  {% if ultimas %}
+  <section class="card"><h2 class="etiqueta" style="margin: 4px">Lo último de hoy</h2><div class="lista">
+    {% for m in ultimas %}<div class="item"><span class="crece"><span class="t">{{ m.nombre }} · {{ m.cantidad|cantidad(m.unidad) }}</span><span class="d">{{ MOTIVOS[m.motivo] }} · {{ m.quien or '' }} · {{ m.fecha_hora[11:16] }}</span></span><span class="fuerte">{{ m.costo|dinero }}</span></div>{% endfor %}
+  </div></section>
+  {% endif %}
+  <div class="pie"><div class="dentro"><button class="btn primario crece" type="submit">Guardar y descontar del inventario</button></div></div>
+</form>
+{% endblock %}
+{% block pie %}{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const sel = document.getElementById('producto'), q = document.getElementById('cantidad');
+  function pinta() {
+    const op = sel.selectedOptions[0];
+    const u = op && op.dataset.unidad ? op.dataset.unidad : 'kg';
+    document.getElementById('unidad').textContent = u === 'kg' ? 'kg' : (u === 'manojo' ? 'man.' : 'pza');
+    q.step = u === 'kg' ? '0.1' : '1';
+    const c = op && op.dataset.costo ? parseFloat(op.dataset.costo) : 0;
+    document.getElementById('perdida').textContent = c ? 'Pérdida aprox. $' + Math.round((parseFloat(q.value) || 0) * c) + ' · quedan ' + op.dataset.stock + ' ' + document.getElementById('unidad').textContent : 'Elige un producto';
+  }
+  const paso = () => (sel.selectedOptions[0] && sel.selectedOptions[0].dataset.unidad !== 'kg') ? 1 : 0.1;
+  document.getElementById('mas').onclick = () => { q.value = (Math.round(((parseFloat(q.value) || 0) + paso()) * 10) / 10); pinta(); };
+  document.getElementById('menos').onclick = () => { q.value = Math.max(paso(), Math.round(((parseFloat(q.value) || 0) - paso()) * 10) / 10); pinta(); };
+  document.querySelectorAll('[data-elegir]').forEach(b => b.onclick = () => { sel.value = b.dataset.elegir; pinta(); });
+  sel.onchange = pinta; q.oninput = pinta; pinta();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set seccion = 'inventario' %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+<div class="fila entre">
+  <div><h1 style="font-size: 28px">Inventario</h1>
+    <p class="sub">{% if ultima %}Al corte del {{ ultima.importado_en|fecha_corta }} {{ ultima.importado_en[11:16] }}{% else %}Sin cortes cargados{% endif %}{% if merma_hoy %}, menos {{ merma_hoy }} registros de merma de hoy{% endif %}</p></div>
+  <a class="btn chico" href="{{ url_for('inventario.importar') }}">{{ icono('archivo', 18) }}Subir ventas</a>
+</div>
+
+{% if sin %}
+<a class="aviso ambar" href="{{ url_for('inventario.revisar_sin_coincidencia') }}" style="text-decoration: none; align-items: center">{{ icono('alerta', 18) }}<span class="crece">{{ sin|length }} {{ 'producto' if sin|length == 1 else 'productos' }} del archivo de ventas no {{ 'coincide' if sin|length == 1 else 'coinciden' }} con tu lista</span><strong>Revisar</strong></a>
+{% endif %}
+
+<nav class="seg" aria-label="Filtrar">
+  {% for clave, nombre in [('todo', 'Todo'), ('carnes', 'Carnes'), ('verduras', 'Verduras')] %}<a class="{{ 'on' if tab == clave }}" href="{{ url_for('inventario.inventario', tab=clave) }}">{{ nombre }}</a>{% endfor %}
+</nav>
+
+<section class="card">
+  <div class="fila chico muted fuerte" style="padding: 4px 4px 0; text-transform: uppercase; letter-spacing: .04em; font-size: 11.5px"><span class="crece">Producto</span><span style="width: 70px; text-align: right">Quedan</span><span style="width: 92px">Alcanza</span></div>
+  <div class="lista">
+  {% for f in filas %}{% set p = f.producto %}
+    {% set color = 'var(--rojo)' if f.dias < 1 else ('var(--ambar)' if f.dias < 2.5 else 'var(--verde)') %}
+    <div class="fila" style="min-height: 52px; padding: 2px 4px">
+      <span class="crece"><span class="t" style="font-size: 14px; font-weight: 650; display: block">{{ p.nombre }}</span>
+        <span class="d" style="font-size: 11.5px; color: var(--gris)">{{ p.categoria|capitalize }} · vendes {{ f.diaria|cantidad(p.unidad) }} al día{% if tasas.get(p.id, 0) >= 0.03 %} · merma {{ '%.0f'|format(tasas[p.id] * 100) }}%{% endif %}</span></span>
+      <span style="width: 70px; text-align: right; font-weight: 700">{{ [f.stock, 0]|max|cantidad(p.unidad) }}</span>
+      <span style="width: 92px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 650; color: {{ color }}">{% if f.stock <= 0.05 %}Se acabó{% elif f.dias < 1 %}Solo hoy{% elif f.dias >= 7 %}Más de 7 días{% else %}{{ '%.0f'|format(f.dias) }} {{ 'día' if f.dias|round == 1 else 'días' }}{% endif %}</span>
+        <span class="barra" style="height: 5px"><span style="width: {{ [f.dias / 7 * 100, 100]|min }}%; background: {{ color }}"></span></span></span>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+
+<a class="card oscura" href="{{ url_for('inventario.sugerido') }}" style="display: flex; align-items: center; gap: 12px; padding: 14px; text-decoration: none">
+  {{ icono('camion', 26) }}<span class="crece"><span style="display: block; font-size: 15px; font-weight: 700; color: #fff">Pedido sugerido para mañana</span><span class="sub">{{ sugerido_prov }} proveedores · aprox. {{ sugerido_total|dinero }}</span></span>{{ icono('sig', 18, 2) }}
+</a>
+<a class="btn" href="{{ url_for('inventario.entrada') }}">{{ icono('camion', 18) }}Registrar mercancía que llegó</a>
+{% endblock %}

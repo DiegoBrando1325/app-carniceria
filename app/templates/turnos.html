@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set seccion = 'negocio' %}
+{% block titulo %}Turnos{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('negocio.tablero') }}">{{ icono('atras') }}Negocio</a>
+<div class="fila entre">
+  <div><h1>Turnos de la semana</h1><p class="sub">{{ semana[0].fecha.day }} {{ semana[0].fecha|fecha_corta|replace(semana[0].fecha.day|string ~ ' ', '') }} al {{ semana[6].fecha|fecha_corta }} · {{ empleados|length }} personas</p></div>
+</div>
+<nav aria-label="Elegir día" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+  {% for d in semana %}
+  <a href="{{ url_for('negocio.turnos', dia=d.fecha.isoformat()) }}" {% if d.fecha == dia %}aria-current="date"{% endif %}
+     style="min-height: 58px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none;
+     border: 1px solid {{ 'var(--tinta)' if d.fecha == dia else 'var(--sombra)' }}; background: {{ 'var(--tinta)' if d.fecha == dia else '#fff' }}; color: {{ '#fff' if d.fecha == dia else 'var(--tinta)' }}">
+    <span style="font-size: 11px; font-weight: 600">{{ d.corto }}</span><span style="font-size: 16px; font-weight: 800">{{ d.fecha.day }}</span>
+    <span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: {{ 'var(--rojo)' if d.alerta else 'transparent' }}"></span></a>
+  {% endfor %}
+</nav>
+{% if sel.alerta %}<p class="aviso error">{{ icono('alerta', 18) }}<span>Ese día trabajan {{ sel.repartidores }} {{ 'repartidor' if sel.repartidores == 1 else 'repartidores' }} y tienes {{ vehiculos }} carros. Solo saldrá un carro o tendrá que manejar otra persona.</span></p>{% endif %}
+
+{% for clave, nombre, horas in [('manana', 'Mañana', '7:00 a 15:00'), ('tarde', 'Tarde', '13:00 a 21:00')] %}
+<section class="card pad" style="display: flex; flex-direction: column; gap: 8px">
+  <div class="fila entre"><h2>{{ nombre }}</h2><span class="chico muted fuerte">{{ horas }}</span></div>
+  <div class="chips">
+    {% for t in grupos[clave] %}<span class="chip" style="cursor: default; background: var(--arena); border-color: transparent; padding-left: 4px; gap: 6px"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; background: {{ t.color }}; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ t.nombre[0] }}</span>{{ t.nombre }}<span class="muted" style="font-weight: 500">· {{ t.rol }}</span></span>{% else %}<span class="chico muted">Nadie en este turno</span>{% endfor %}
+  </div>
+</section>
+{% endfor %}
+<p class="chico"><strong>Descansa:</strong> {{ grupos.descanso|map(attribute='nombre')|join(', ') or 'nadie' }}</p>
+
+<details class="card pad">
+  <summary class="fuerte">Cambiar el turno de alguien</summary>
+  <form method="post" action="{{ url_for('negocio.cambiar_turno') }}" class="fila" style="flex-wrap: wrap; margin-top: 10px">
+    {{ csrf() }}<input type="hidden" name="dia" value="{{ dia.isoformat() }}">
+    <label class="oculto" for="emp">Empleado</label><select id="emp" name="empleado_id" class="caja crece">{% for e in empleados %}<option value="{{ e.id }}">{{ e.nombre }}</option>{% endfor %}</select>
+    <label class="oculto" for="tur">Turno</label><select id="tur" name="turno" class="caja crece"><option value="manana">Mañana</option><option value="tarde">Tarde</option><option value="descanso">Descansa</option></select>
+    <button class="btn chico negro" type="submit">Guardar</button>
+  </form>
+</details>
+<a class="btn primario" href="{{ wa('', texto_wa) }}" target="_blank" rel="noopener">{{ icono('whatsapp', 18) }}Enviar turnos al equipo</a>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set seccion = 'negocio' %}
+{% block titulo %}Registrar abono{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('negocio.fiados') }}">{{ icono('atras') }}Fiados</a>
+<h1>Registrar abono</h1>
+{% if not deudores %}<p class="aviso ok">{{ icono('ok', 18) }}<span>Nadie debe nada.</span></p>{% else %}
+<form method="post" enctype="multipart/form-data" id="abono" style="display: flex; flex-direction: column; gap: 12px">
+  {{ csrf() }}
+  <section class="card" style="padding: 2px 14px">
+    <label class="campo"><span>Cliente</span><select name="cliente_id" id="cli" required>
+      {% for x in deudores %}<option value="{{ x.cliente.id }}" data-saldo="{{ x.saldo|round(2) }}" {{ 'selected' if elegido == x.cliente.id }}>{{ x.cliente.nombre }} · debe {{ x.saldo|dinero }}</option>{% endfor %}
+    </select></label>
+    <label class="campo" style="border-top: 1px solid var(--linea)"><span>Monto</span><input type="number" name="monto" id="monto" step="1" min="1" required inputmode="decimal"></label>
+    <label class="campo" style="border-top: 1px solid var(--linea)"><span>Nota</span><input type="text" name="nota" placeholder="Opcional"></label>
+  </section>
+  <div class="chips" role="group" aria-label="Cómo pagó">{% for v, t in METODOS.items() %}<label class="chip"><input type="radio" name="metodo" value="{{ v }}" required {{ 'checked' if loop.first }}>{{ t }}</label>{% endfor %}</div>
+  <label class="archivo">{{ icono('clip', 20) }}<span class="crece">Comprobante (opcional)</span><input type="file" name="comprobante" accept="image/*,application/pdf"></label>
+  <label class="campo card" style="padding: 0 14px"><span>Lo recibe</span><select name="empleado_id">{% for e in empleados %}<option value="{{ e.id }}" {{ 'selected' if e.rol == 'caja' }}>{{ e.nombre }}</option>{% endfor %}</select></label>
+  <div class="pie"><div class="dentro"><button class="btn primario crece" type="submit">Guardar abono</button></div></div>
+</form>
+{% endif %}
+{% endblock %}
+{% block pie %}{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const c = document.getElementById('cli'), m = document.getElementById('monto');
+  if (!c) return;
+  const poner = () => { m.value = Math.round(parseFloat(c.selectedOptions[0].dataset.saldo)); m.max = Math.ceil(parseFloat(c.selectedOptions[0].dataset.saldo)); };
+  c.onchange = poner; poner();
+})();
+</script>
+{% endblock %}

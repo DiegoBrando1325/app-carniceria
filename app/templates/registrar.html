@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar{% endblock %}
+{% block contenido %}
+<a class="velo" href="{{ url_for('operacion.inicio') }}" aria-label="Cerrar y volver al inicio"></a>
+<section class="hoja" aria-label="Qué quieres registrar"><div class="dentro">
+  <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--borde)"></span>
+  <div class="fila entre">
+    <div><h1 style="font-size: 22px">¿Qué quieres registrar?</h1><p class="sub">Todo lo que se anota en el negocio entra por aquí</p></div>
+    <a href="{{ url_for('operacion.inicio') }}" class="redondo" style="background: var(--arena); color: var(--tinta)" aria-label="Cerrar">{{ icono('cerrar', 20, 2) }}</a>
+  </div>
+  <div class="grid2">
+    <a class="opcion principal" href="{{ url_for('operacion.nuevo_pedido') }}">{{ icono('pedidos', 26) }}<b>Pedido</b><span>Para entregar o recoger</span></a>
+    <a class="opcion" href="{{ url_for('inventario.merma') }}"><span style="color: #8A5A0B">{{ icono('bolsa', 26) }}</span><b>Merma</b><span>Lo que se echó a perder</span></a>
+    <a class="opcion" href="{{ url_for('negocio.abono') }}"><span style="color: var(--azul)">{{ icono('persona', 26) }}</span><b>Abono de fiado</b><span>Un cliente paga lo que debe</span></a>
+    <a class="opcion" href="{{ url_for('negocio.nuevo_gasto') }}"><span style="color: var(--verde)">{{ icono('billete', 26) }}</span><b>Gasto o pago</b><span>Luz, renta, sueldos, gas</span></a>
+    <a class="opcion" href="{{ url_for('inventario.entrada') }}"><span>{{ icono('camion', 26) }}</span><b>Llegó mercancía</b><span>Compra de un proveedor</span></a>
+    <a class="opcion" href="{{ url_for('inventario.importar') }}"><span>{{ icono('archivo', 26) }}</span><b>Ventas del día</b><span>Subir el archivo del corte</span></a>
+  </div>
+  <p class="fila chico muted">{{ icono('reloj', 16) }}Las ventas llegan en el archivo del punto de venta al cerrar el día.</p>
+</div></section>
+{% endblock %}
+{% block pie %}{% endblock %}

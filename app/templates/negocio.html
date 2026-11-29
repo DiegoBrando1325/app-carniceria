@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% set seccion = 'negocio' %}
+{% block titulo %}Tu negocio{% endblock %}
+{% block contenido %}
+<div class="fila entre" style="align-items: flex-end">
+  <h1 style="font-size: 26px; white-space: nowrap">Tu negocio</h1>
+  <nav class="seg" aria-label="Periodo" style="grid-auto-columns: auto">{% for k, n in [('dia', 'Ayer'), ('semana', 'Semana'), ('mes', 'Mes')] %}<a class="{{ 'on' if periodo == k }}" style="padding: 0 12px; min-height: 36px" href="{{ url_for('negocio.tablero', p=k) }}">{{ n }}</a>{% endfor %}</nav>
+</div>
+
+{% if equilibrio and equilibrio.necesaria %}
+<section class="card oscura pad" style="display: flex; flex-direction: column; gap: 8px; border-radius: 20px">
+  <span style="font-size: 12px; font-weight: 700; color: #F0B9A8; text-transform: uppercase; letter-spacing: .05em">Punto de equilibrio</span>
+  <span style="font-size: 15px; line-height: 1.4">Para pagar sueldos, renta y servicios necesitas vender <strong style="font-size: 20px; color: #fff">{{ equilibrio.necesaria|dinero }}</strong> al día.</span>
+  <span class="fila" style="gap: 8px"><span class="barra crece" style="height: 8px; background: #3A3833"><span style="width: {{ [equilibrio.necesaria / equilibrio.promedio * 100, 100]|min }}%; background: #F0B9A8"></span></span><span class="chico" style="color: #E4DFD5">promedias {{ equilibrio.promedio|dinero }}</span></span>
+  <span class="chico" style="color: #CFCAC0">{% if equilibrio.promedio >= equilibrio.necesaria %}{% if equilibrio.hora_cubre %}Cada día lo cubres antes de las {{ equilibrio.hora_cubre }}:00. {% endif %}Lo demás es ganancia. Margen real después de merma: {{ '%.0f'|format(equilibrio.margen_pct) }}%.{% else %}Estás vendiendo menos de lo necesario: revisa precios y gastos.{% endif %}</span>
+</section>
+{% endif %}
+
+<section class="card pad" style="display: flex; flex-direction: column; gap: 10px">
+  <div><span class="etiqueta" style="font-size: 12px">Ventas {{ {'dia': 'de ayer', 'semana': 'de los últimos 7 días', 'mes': 'de los últimos 30 días'}[periodo] }}</span>
+    <span class="fila" style="align-items: baseline; gap: 8px; flex-wrap: wrap"><span style="font-size: 28px; font-weight: 800; letter-spacing: -.02em">{{ total|dinero }}</span>{% if cambio is not none %}<span class="fuerte chico" style="color: {{ 'var(--verde)' if cambio >= 0 else 'var(--rojo)' }}">{{ '+' if cambio >= 0 }}{{ '%.0f'|format(cambio) }}% vs. el periodo anterior</span>{% endif %}</span>
+    <span class="chico muted">Ganancia estimada {{ ganancia.ganancia|dinero }} ({{ '%.0f'|format(ganancia.pct) }}%) después de compras y merma</span></div>
+  <div class="barras" role="img" aria-label="Ventas de los últimos 6 días y el pronóstico de hoy">
+    {% for b in barras %}<div><small>{{ '%.0f'|format(b.valor / 1000) }}k</small><span class="b {{ 'prono' if b.prono }}" style="height: {{ b.alto }}px"></span><em>{{ b.dia }}</em></div>{% endfor %}
+  </div>
+  <p class="chico muted" style="padding-top: 8px; border-top: 1px solid var(--linea); line-height: 1.4">La barra punteada es el pronóstico de hoy ({{ pron_hoy|dinero }}). Mañana {{ (manana|fecha_larga).split(' ')[0]|lower }} se esperan <strong style="color: var(--tinta)">{{ actividad.domicilio }} entregas y {{ actividad.recoger }} para recoger</strong>{% if actividad.domicilio >= 10 %}; conviene que salgan los 2 carros{% endif %}.{% if precision %} El pronóstico se equivoca en promedio {{ '%.0f'|format(precision.modelo) }}% (copiar la semana pasada: {{ '%.0f'|format(precision.semana_pasada) }}%).{% endif %}</p>
+</section>
+
+<section class="card pad" style="display: flex; flex-direction: column; gap: 6px">
+  <div class="fila entre"><h2>Lo que te deja cada producto</h2><span class="chico muted">ganancia por unidad</span></div>
+  {% for m in margenes %}
+  <div class="fila" style="min-height: 40px">
+    <span style="width: 124px; font-size: 13.5px; font-weight: 600">{{ m.producto.nombre }}</span>
+    <span class="barra crece" style="height: 10px"><span style="width: {{ [m.pct / max_pct * 100, 2]|max }}%; background: {{ 'var(--rojo)' if m.pct < 18 else 'var(--verde)' }}"></span></span>
+    <span style="width: 82px; text-align: right; font-size: 13px; font-weight: 700">{{ m.margen|dinero }} · {{ '%.0f'|format(m.pct) }}%</span>
+  </div>
+  {% endfor %}
+  {% for a in alertas %}
+  <p class="aviso error" style="margin-top: 4px">{{ icono('alerta', 18) }}<span>El costo de {{ a.producto.nombre|lower }} subió {{ a.sube|dinero }} por {{ a.producto.unidad }} hace {{ a.dias }} días y tu precio sigue igual. Súbelo a {{ a.sugerido|dinero }} o compara proveedor.</span></p>
+  {% endfor %}
+</section>
+
+<section class="card pad" style="display: flex; flex-direction: column; gap: 8px">
+  <div class="fila entre"><h2>Merma</h2><span style="font-size: 15px; font-weight: 800">{{ merma.total|dinero }} <span class="chico" style="color: #8A5A0B">{{ '%.1f'|format(merma.pct) }}%</span></span></div>
+  {% if merma.por_motivo %}
+  {% set colores = ['#9A6408', '#A3302A', '#2D4F86', '#2F6B45', '#5F5B53'] %}
+  <div class="fila" role="img" aria-label="Merma por motivo" style="height: 10px; border-radius: 5px; overflow: hidden; gap: 2px">{% for m in merma.por_motivo %}<span style="height: 10px; width: {{ m.c / merma.total * 100 }}%; background: {{ colores[loop.index0 % 5] }}"></span>{% endfor %}</div>
+  <div class="chips chico muted" style="gap: 12px">{% for m in merma.por_motivo %}<span><span aria-hidden="true" style="display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: {{ colores[loop.index0 % 5] }}"></span> {{ MOTIVOS[m.motivo] }} {{ '%.0f'|format(m.c / merma.total * 100) }}%</span>{% endfor %}</div>
+  <p class="chico" style="padding-top: 6px; border-top: 1px solid var(--linea); line-height: 1.5">Más merma: {% for p in merma.por_producto %}{% if loop.first %}<strong>{{ p.nombre|lower }} {{ p.c|dinero }}</strong>{% else %}{{ p.nombre|lower }} {{ p.c|dinero }}{% endif %}{{ ', ' if not loop.last else '.' }}{% endfor %}
+    {% if merma.dia_pico is not none and merma.por_producto %} El {{ merma.por_producto[0].nombre|lower }} se tira sobre todo los {{ ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'][merma.dia_pico] }}: compra menos el día anterior.{% endif %}</p>
+  {% else %}<p class="chico muted">No se registró merma en este periodo.</p>{% endif %}
+</section>
+
+{% if perdidos %}
+<section class="card" style="padding: 14px 14px 6px">
+  <div class="fila entre"><h2>Clientes que dejaron de comprar</h2><span class="chico muted">{{ perdidos|length }}</span></div>
+  <p class="chico muted" style="margin: 2px 0 4px">Compraban en total {{ perdidos|sum(attribute='mensual')|dinero }} al mes</p>
+  <div class="lista">
+  {% for c in perdidos %}
+    <div class="fila" style="min-height: 54px">
+      <span class="crece"><span style="display: block; font-size: 14px; font-weight: 650">{{ c.cliente.nombre }}</span><span class="chico muted">Pedía cada {{ '%.0f'|format(c.cada) }} días · última vez hace {{ c.sin_pedir }} días</span></span>
+      <a class="redondo" href="{{ wa(c.cliente.telefono, 'Hola, ' ~ c.cliente.nombre ~ '. Somos de ' ~ negocio ~ '. Hace días que no le vemos, ¿todo bien? Si necesita algo esta semana con gusto se lo llevamos.') }}" target="_blank" rel="noopener" aria-label="Enviar mensaje por WhatsApp a {{ c.cliente.nombre }}">{{ icono('whatsapp', 19, 1.9) }}</a>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if canales %}
+<section class="card pad">
+  <h2>Por dónde vendes</h2>
+  <table class="simple" style="margin-top: 6px"><tr><th>Canal</th><th class="derecha">Venta</th><th class="derecha">Tickets</th><th class="derecha">Ticket promedio</th></tr>
+  {% for c in canales %}<tr><td>{{ {'mostrador': 'Mostrador', 'domicilio': 'A domicilio', 'recoger': 'Para recoger'}.get(c.canal, c.canal) }}</td><td class="derecha">{{ c.t|dinero }}</td><td class="derecha">{{ c.tickets }}</td><td class="derecha">{{ (c.t / c.tickets if c.tickets else 0)|dinero }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<section class="card" style="padding: 4px 12px">
+  <div class="lista">
+    {% set vencidos = fiados|selectattr('vencido')|list %}
+    <a class="item" href="{{ url_for('negocio.fiados') }}"><span class="crece"><span class="t">Fiados</span><span class="d">{{ fiados|length }} clientes deben {{ fiados|sum(attribute='saldo')|dinero }} · {{ vencidos|length }} vencidos</span></span>{{ icono('sig', 16, 2) }}</a>
+    <a class="item" href="{{ url_for('negocio.pagos') }}"><span class="crece"><span class="t">Pagos y gastos</span><span class="d">{% if proximo_pago %}Próximo: {{ proximo_pago.concepto.split(' · ')[0]|lower }} el {{ proximo_pago.fecha_vence|fecha_corta }}{% else %}Sin pagos pendientes{% endif %}</span></span>{{ icono('sig', 16, 2) }}</a>
+    <a class="item" href="{{ url_for('negocio.turnos') }}"><span class="crece"><span class="t">Turnos del equipo</span><span class="d">Quién trabaja cada día</span></span>{{ icono('sig', 16, 2) }}</a>
+    <a class="item" href="{{ url_for('negocio.contador') }}"><span class="crece"><span class="t">Reporte para el contador</span><span class="d">Ventas, gastos y facturas del mes · Excel</span></span>{{ icono('sig', 16, 2) }}</a>
+  </div>
+</section>
+{% endblock %}

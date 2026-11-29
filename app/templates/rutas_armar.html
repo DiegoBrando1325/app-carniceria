@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% set seccion = 'pedidos' %}
+{% block titulo %}Armar rutas{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('operacion.pedidos') }}">{{ icono('atras') }}Pedidos</a>
+{% if not plan %}
+  <h1>Armar rutas</h1>
+  <p class="aviso info">{{ icono('info', 18) }}<span>No hay pedidos a domicilio listos sin ruta. Cuando un pedido a domicilio esté listo, aparecerá aquí.</span></p>
+{% else %}
+<div>
+  <h1>Rutas de reparto</h1>
+  <p class="sub">{{ pedidos|length }} entregas listas · la app las repartió en {{ plan.rutas|selectattr('paradas')|list|length }} {{ 'carro' if plan.rutas|selectattr('paradas')|list|length == 1 else 'carros' }}</p>
+</div>
+
+<form method="get" class="card" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px">
+  <label class="fila chico"><span class="muted">Salen a las</span><input class="caja" type="time" name="salida" value="{{ salida }}" style="width: 136px"></label>
+  {% for c in carros %}<label class="chip"><input type="checkbox" name="carro" value="{{ c.id }}" {{ 'checked' if c in carros_usar }}>{{ c.nombre }}</label>{% endfor %}
+  <button class="btn chico" type="submit">Volver a armar</button>
+</form>
+
+<div class="mapa" role="img" aria-label="Mapa de las rutas: la carnicería al centro y las paradas numeradas por carro">
+  <svg viewBox="0 0 {{ mapa.ancho }} {{ mapa.alto }}" aria-hidden="true">
+    <path d="M0 {{ mapa.alto * 0.33 }} H{{ mapa.ancho }} M0 {{ mapa.alto * 0.7 }} H{{ mapa.ancho }} M{{ mapa.ancho * 0.25 }} 0 V{{ mapa.alto }} M{{ mapa.ancho * 0.55 }} 0 V{{ mapa.alto }} M{{ mapa.ancho * 0.8 }} 0 V{{ mapa.alto }}" stroke="#fff" stroke-width="6"/>
+    <path d="M0 20 L{{ mapa.ancho }} {{ mapa.alto - 20 }}" stroke="#fff" stroke-width="9"/>
+    {% for l in mapa.lineas %}<polyline points="{{ l.puntos }}" fill="none" stroke="{{ l.color }}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" {% if l.punteada %}stroke-dasharray="7 5"{% endif %}/>{% endfor %}
+    <g font-family="Inter, sans-serif" font-size="11" font-weight="700" text-anchor="middle">
+    {% for m in mapa.marcas %}<circle cx="{{ m.x }}" cy="{{ m.y }}" r="10" fill="{{ m.color }}" {% if m.tarde %}stroke="#F2C230" stroke-width="3"{% endif %}/><text x="{{ m.x }}" y="{{ m.y + 4 }}" fill="#fff">{{ m.n }}</text>{% endfor %}
+    </g>
+    <rect x="{{ mapa.base[0] - 12 }}" y="{{ mapa.base[1] - 12 }}" width="24" height="24" rx="7" fill="#1B1A18"/><path d="M{{ mapa.base[0] - 6 }} {{ mapa.base[1] + 4 }} L{{ mapa.base[0] }} {{ mapa.base[1] - 5 }} L{{ mapa.base[0] + 6 }} {{ mapa.base[1] + 4 }} Z" fill="#F6F4EF"/>
+  </svg>
+  <div class="leyenda">{% for r in plan.rutas if r.paradas %}<span style="color: {{ ['#A3302A', '#2D4F86', '#2F6B45', '#9A6408'][loop.index0 % 4] }}">{{ '—' if loop.index0 % 2 == 0 else '- -' }} {{ r.carro.nombre }}</span>{% endfor %}</div>
+</div>
+<p class="chico muted">Dibujo aproximado con las coordenadas de cada cliente. Con una llave de Google Maps se muestra el mapa real.</p>
+
+{% if plan.tarde_total == 0 %}
+<p class="aviso ok">{{ icono('ok', 18) }}<span>Todas llegan dentro de su horario{% if comparacion.min_total > plan.min_total %} · {{ '%.0f'|format(comparacion.km_total - plan.km_total) }} km y {{ comparacion.min_total - plan.min_total }} min menos que en el orden en que se capturaron{% endif %}.</span></p>
+{% else %}
+<p class="aviso ambar">{{ icono('alerta', 18) }}<span>Algunas entregas llegarían tarde (marcadas en amarillo). Sal más temprano, usa otro carro o avisa al cliente.</span></p>
+{% endif %}
+{% if solo_un_repartidor %}<p class="aviso ambar">{{ icono('alerta', 18) }}<span>Hoy trabaja solo un repartidor según los turnos. Otro empleado tendrá que manejar el segundo carro.</span></p>{% endif %}
+{% if sin_ubicacion %}<p class="aviso error">{{ icono('alerta', 18) }}<span>{{ sin_ubicacion|length }} pedidos no tienen ubicación y no se incluyeron: {{ sin_ubicacion|map(attribute='cliente')|join(', ') }}.</span></p>{% endif %}
+
+<form method="post" style="display: flex; flex-direction: column; gap: 12px">
+  {{ csrf() }}
+  <input type="hidden" name="plan" value="{{ plan_json }}"><input type="hidden" name="salida_min" value="{{ salida_min }}">
+  {% for r in plan.rutas if r.paradas %}
+  {% set color = ['#A3302A', '#2D4F86', '#2F6B45', '#9A6408'][loop.index0 % 4] %}
+  <section class="card">
+    <div class="fila" style="padding: 4px">
+      <span aria-hidden="true" style="width: 10px; height: 34px; border-radius: 5px; background: {{ color }}; flex-shrink: 0"></span>
+      <span class="crece"><span class="t" style="font-weight: 700">{{ r.carro.nombre }}</span><span class="d">sale {{ r.sale }} · {{ r.paradas|length }} paradas · {{ r.km }} km · regresa {{ r.regreso }} · {{ r.venta|dinero }}</span></span>
+    </div>
+    <div class="fila" style="gap: 8px; padding: 6px 4px">
+      <label class="crece chico"><span class="muted">Maneja</span>
+        <select class="caja" name="chofer_{{ r.carro.id }}">{% for e in equipo %}<option value="{{ e.id }}" {{ 'selected' if sugerido[r.carro.id].chofer == e.id }}>{{ e.nombre }}{% if e.rol == 'repartidor' %} · reparte{% endif %}</option>{% endfor %}</select></label>
+      <label class="crece chico"><span class="muted">Ayudante</span>
+        <select class="caja" name="ayudante_{{ r.carro.id }}"><option value="">Nadie</option>{% for e in equipo %}<option value="{{ e.id }}" {{ 'selected' if sugerido[r.carro.id].ayudante == e.id }}>{{ e.nombre }}</option>{% endfor %}</select></label>
+    </div>
+    <ol class="lista" style="list-style: none; margin: 0; padding: 0">
+      {% for s in r.paradas %}{% set p = pedidos[s.id] %}
+      <li class="item"><span class="icono" style="width: 26px; height: 26px; background: {{ color }}; color: #fff; font-size: 12px; font-weight: 700">{{ loop.index }}</span>
+        <span class="crece"><span class="t corta">{{ p.cliente }}</span><span class="d">{{ p.colonia }} · llega {{ s.llegada }} · pide {{ p.ventana_inicio }}–{{ p.ventana_fin }}{% if s.tarde %} · <strong style="color: var(--rojo)">{{ s.tarde }} min tarde</strong>{% endif %}</span></span>
+        <span class="pill {{ p.estado_pago }}">{{ ESTADOS_PAGO[p.estado_pago] }}</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+  <div class="pie"><div class="dentro">
+    <a class="btn" href="{{ url_for('operacion.pedidos') }}">Ahora no</a>
+    <button class="btn primario crece" type="submit">Confirmar rutas</button>
+  </div></div>
+</form>
+{% endif %}
+{% endblock %}
+{% block pie %}{% if not plan %}{{ super() }}{% endif %}{% endblock %}

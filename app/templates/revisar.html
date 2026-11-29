@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% set seccion = 'inventario' %}
+{% block titulo %}Revisar productos{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('inventario.inventario') }}">{{ icono('atras') }}Inventario</a>
+<div><h1>Productos sin coincidencia</h1><p class="sub">Estos nombres vienen del punto de venta y no están en tu lista. Elige a qué producto corresponden; la próxima vez se reconocen solos.</p></div>
+{% for n in nombres %}
+<form method="post" class="card pad" style="display: flex; flex-direction: column; gap: 8px">
+  {{ csrf() }}<input type="hidden" name="texto" value="{{ n }}">
+  <p class="fuerte">«{{ n }}»</p>
+  <div class="fila"><label class="oculto" for="p{{ loop.index }}">Producto</label>
+    <select id="p{{ loop.index }}" name="producto_id" class="caja crece" required><option value="">¿Cuál es?</option>{% for p in productos %}<option value="{{ p.id }}">{{ p.nombre }}</option>{% endfor %}</select>
+    <button class="btn chico negro" type="submit">Guardar</button></div>
+</form>
+{% else %}
+<p class="aviso ok">{{ icono('ok', 18) }}<span>Todo coincide. No hay nada que revisar.</span></p>
+{% endfor %}
+{% endblock %}

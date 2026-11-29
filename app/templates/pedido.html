@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% set seccion = 'pedidos' %}
+{% block titulo %}Pedido #{{ p.id }}{% endblock %}
+{% block contenido %}
+<div class="fila entre"><a class="volver" href="{{ url_for('operacion.pedidos') }}">{{ icono('atras') }}Pedidos</a><span class="chico muted">Pedido #{{ p.id }}</span></div>
+<div>
+  <h1>{{ p.cliente }}</h1>
+  <p class="sub">{{ 'A domicilio' if p.tipo == 'domicilio' else 'Para recoger' }}{% if p.ventana_inicio %} · {{ p.ventana_inicio }}{% if p.ventana_fin and p.ventana_fin != p.ventana_inicio %} a {{ p.ventana_fin }}{% endif %}{% endif %}{% if p.direccion %} · {{ p.direccion }}{% endif %}</p>
+</div>
+
+<section class="card pad" aria-label="Estado del pedido">
+  {% if p.estado == 'cancelado' %}<p class="aviso error">{{ icono('cerrar', 18) }}<span>Pedido cancelado.</span></p>{% else %}
+  <div class="pasos">
+    {% set actual = pasos.index(p.estado) if p.estado in pasos else 0 %}
+    {% for e in pasos %}
+    <div class="{{ 'hecho' if loop.index0 < actual or p.estado == 'entregado' else 'actual' if loop.index0 == actual else '' }}">
+      <span class="punto">{% if loop.index0 < actual or p.estado == 'entregado' %}{{ icono('ok', 14, 2.6) }}{% endif %}</span>
+      <span>{{ ESTADOS[e] }}</span>
+      <span class="muted" style="font-size: 10.5px">{% if e == 'recibido' %}{{ p.creado_en[11:16] }}{% elif e == 'preparando' and p.preparo %}{{ p.preparo }}{% elif e == 'en_ruta' and p.carro %}{{ p.carro }}{% if p.eta %} · {{ p.eta }}{% endif %}{% elif e == 'entregado' and p.entregado_en %}{{ p.entregado_en[11:16] }}{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="card pad" style="display: flex; flex-direction: column; gap: 10px">
+  <div class="fila entre"><h2>Pago</h2><span class="pill {{ p.estado_pago }}" style="font-size: 12.5px">{% if p.estado_pago == 'pagado' %}{{ icono('ok', 14, 2.6) }}{% endif %}{{ ESTADOS_PAGO[p.estado_pago] }}</span></div>
+  {% for g in pagos %}
+  <div class="fila" style="gap: 12px; align-items: flex-start">
+    {% if g.comprobante %}
+      <a href="{{ url_for('operacion.archivo', carpeta='comprobantes', nombre=g.comprobante) }}" target="_blank" rel="noopener" aria-label="Ver comprobante de pago">
+        {% if g.comprobante.endswith('.pdf') %}<span class="icono ic-azul" style="width: 72px; height: 92px; border-radius: 10px">PDF</span>
+        {% else %}<img src="{{ url_for('operacion.archivo', carpeta='comprobantes', nombre=g.comprobante) }}" alt="Comprobante de pago" style="width: 72px; height: 92px; object-fit: cover; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--sombra)">{% endif %}
+      </a>
+    {% endif %}
+    <span class="crece" style="display: flex; flex-direction: column; gap: 3px; font-size: 13px">
+      <span><strong>{{ METODOS.get(g.metodo, g.metodo) }}</strong> · {{ g.monto|dinero }}{% if g.tipo == 'abono_fiado' %} · cubre el fiado{% endif %}</span>
+      <span class="muted">{{ g.fecha_hora[11:16] }} del {{ g.fecha_hora|fecha_corta }}{% if g.registro %} · lo registró {{ g.registro }}{% endif %}</span>
+      {% if g.comprobante %}<a class="fuerte" style="text-decoration: none" href="{{ url_for('operacion.archivo', carpeta='comprobantes', nombre=g.comprobante) }}" target="_blank" rel="noopener">Ver comprobante</a>{% endif %}
+    </span>
+  </div>
+  {% if loop.last and not g.comprobante %}
+  <form method="post" action="{{ url_for('operacion.pago_pedido', pedido_id=p.id) }}" enctype="multipart/form-data" class="fila">
+    {{ csrf() }}<input type="hidden" name="accion" value="comprobante">
+    <label class="archivo crece">{{ icono('clip', 20) }}<span class="crece">Adjuntar comprobante</span><input type="file" name="comprobante" accept="image/*,application/pdf" required></label>
+    <button class="btn chico" type="submit">Subir</button>
+  </form>
+  {% endif %}
+  {% endfor %}
+
+  {% if p.estado_pago != 'pagado' and p.estado != 'cancelado' %}
+  {% if p.estado_pago == 'fiado' %}<p class="chico muted">Va a la cuenta de {{ p.cliente }}, que debe {{ saldo|dinero }} en total.</p>{% endif %}
+  <details {{ 'open' if p.estado_pago == 'por_cobrar' }}>
+    <summary class="btn chico" style="width: 100%">Registrar pago</summary>
+    <form method="post" action="{{ url_for('operacion.pago_pedido', pedido_id=p.id) }}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px">
+      {{ csrf() }}<input type="hidden" name="accion" value="pagar">
+      <div class="chips" role="group" aria-label="Cómo pagó">{% for v, t in METODOS.items() %}<label class="chip"><input type="radio" name="metodo" value="{{ v }}" required {{ 'checked' if loop.first }}>{{ t }}</label>{% endfor %}</div>
+      <label class="archivo">{{ icono('clip', 20) }}<span class="crece">Comprobante (opcional)</span><input type="file" name="comprobante" accept="image/*,application/pdf"></label>
+      <label class="campo"><span>Lo registra</span><select name="empleado_id" class="caja">{% for e in empleados %}<option value="{{ e.id }}" {{ 'selected' if e.rol == 'caja' }}>{{ e.nombre }}</option>{% endfor %}</select></label>
+      <button class="btn primario" type="submit">Marcar como pagado · {{ p.total|dinero }}</button>
+    </form>
+  </details>
+  {% if p.estado_pago == 'por_cobrar' and p.limite_credito > 0 %}
+  <form method="post" action="{{ url_for('operacion.pago_pedido', pedido_id=p.id) }}">{{ csrf() }}<input type="hidden" name="accion" value="fiado"><button class="btn chico completo" type="submit">Anotar como fiado</button></form>
+  {% endif %}
+  {% endif %}
+</section>
+
+<section class="card" style="padding: 8px 14px">
+  <h2 class="etiqueta" style="margin: 4px 0 2px">Productos</h2>
+  <div class="lista">
+    {% for i in items %}<div class="fila entre" style="min-height: 40px"><span>{{ i.nombre }} · {{ i.cantidad|cantidad(i.unidad) }}</span><span class="fuerte">{{ i.subtotal|dinero }}</span></div>{% endfor %}
+    <div class="fila entre" style="min-height: 44px"><span class="fuerte">Total</span><span style="font-size: 17px; font-weight: 800">{{ p.total|dinero }}</span></div>
+  </div>
+  {% if p.notas %}<p class="chico muted" style="padding: 6px 0">Notas: {{ p.notas }}</p>{% endif %}
+</section>
+{% if p.telefono %}<a class="btn" href="{{ wa(p.telefono, 'Hola, ' ~ p.cliente ~ '. Tu pedido de ' ~ negocio ~ ' está ' ~ (('listo para recoger' if p.tipo == 'recoger' else 'en camino') if p.estado in ('listo', 'en_ruta') else 'en preparación') ~ '. Total: ' ~ (p.total|dinero) ~ '.') }}" target="_blank" rel="noopener">{{ icono('whatsapp', 18) }}Avisar por WhatsApp</a>{% endif %}
+
+{% if siguiente or (p.tipo == 'recoger' and p.estado == 'listo') %}
+<div class="pie"><div class="dentro">
+  {% if p.estado in ('recibido', 'preparando', 'listo') %}
+  <form method="post" action="{{ url_for('operacion.avanzar', pedido_id=p.id) }}">{{ csrf() }}<input type="hidden" name="estado" value="cancelado"><button class="btn" type="submit" onclick="return confirm('¿Cancelar este pedido?')">Cancelar</button></form>
+  {% endif %}
+  <form method="post" action="{{ url_for('operacion.avanzar', pedido_id=p.id) }}" class="crece fila">
+    {{ csrf() }}
+    {% if siguiente == 'preparando' %}
+      <label class="oculto" for="prep">Quién lo prepara</label>
+      <select id="prep" name="empleado_id" class="caja" style="width: 110px">{% for e in empleados if e.rol in ('carnicero', 'despiece', 'verdura', 'mostrador') %}<option value="{{ e.id }}">{{ e.nombre }}</option>{% endfor %}</select>
+    {% endif %}
+    <input type="hidden" name="estado" value="{{ 'entregado' if p.tipo == 'recoger' and p.estado == 'listo' else siguiente }}">
+    <button class="btn primario crece" type="submit">{{ {'preparando': 'Empezar a preparar', 'listo': 'Marcar como listo'}.get(siguiente, 'Entregado al cliente') }}</button>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}
+{% block pie %}{% if not (siguiente or (p.tipo == 'recoger' and p.estado == 'listo')) %}{{ super() }}{% endif %}{% endblock %}

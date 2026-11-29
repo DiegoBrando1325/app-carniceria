@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set seccion = 'negocio' %}
+{% block titulo %}Fiados{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('negocio.tablero') }}">{{ icono('atras') }}Negocio</a>
+<div><h1>Fiados</h1><p class="sub">{{ todos|length }} clientes deben <strong style="color: var(--tinta)">{{ total|dinero }}</strong> · plazo de {{ plazo }} días</p></div>
+<nav class="chips" aria-label="Filtrar fiados">
+  <a class="chip {{ 'on' if filtro == 'todos' }}" href="{{ url_for('negocio.fiados') }}">Todos {{ todos|length }}</a>
+  <a class="chip {{ 'on' if filtro == 'vencidos' }}" href="{{ url_for('negocio.fiados', f='vencidos') }}">Vencidos {{ vencidos|length }} · {{ vencidos|sum(attribute='saldo')|dinero }}</a>
+  <a class="chip {{ 'on' if filtro == 'limite' }}" href="{{ url_for('negocio.fiados', f='limite') }}">Cerca del límite {{ cerca|length }}</a>
+</nav>
+<section class="card" style="padding: 4px 12px">
+  <div class="lista">
+  {% for x in lista %}{% set c = x.cliente %}
+    {% set color = 'var(--rojo)' if x.vencido else ('var(--ambar)' if x.uso >= 0.8 else 'var(--verde)') %}
+    <div class="fila" style="min-height: 64px; padding: 4px">
+      <a class="crece" href="{{ url_for('negocio.abono', cliente_id=c.id) }}" style="display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--tinta); min-width: 0">
+        <span class="fila" style="gap: 6px"><span class="corta" style="font-size: 14.5px; font-weight: 650">{{ c.nombre }}</span>{% if x.vencido %}<span class="pill por_cobrar">Vencido</span>{% endif %}</span>
+        <span class="fila" style="gap: 8px"><span class="barra crece" style="height: 5px"><span style="width: {{ [x.uso * 100, 100]|min }}%; background: {{ color }}"></span></span><span class="chico muted" style="white-space: nowrap">{{ x.dias }} días{% if c.limite_credito %} · límite {{ c.limite_credito|dinero }}{% endif %}</span></span>
+      </a>
+      <span style="width: 70px; text-align: right; font-size: 15px; font-weight: 750">{{ x.saldo|dinero }}</span>
+      {% if c.telefono %}<a class="redondo" target="_blank" rel="noopener" aria-label="Enviar recordatorio por WhatsApp a {{ c.nombre }}"
+        href="{{ wa(c.telefono, 'Hola, ' ~ c.nombre ~ '. Le saludamos de ' ~ negocio ~ '. Le recordamos que su cuenta tiene un saldo de ' ~ (x.saldo|dinero) ~ '. Puede pagar en tienda o por transferencia. ¡Gracias!') }}">{{ icono('whatsapp', 19, 1.9) }}</a>{% endif %}
+    </div>
+  {% else %}
+    <p class="item muted">No hay fiados en esta lista.</p>
+  {% endfor %}
+  </div>
+</section>
+<div class="pie"><div class="dentro"><a class="btn primario crece" href="{{ url_for('negocio.abono') }}">Registrar abono</a></div></div>
+{% endblock %}
+{% block pie %}{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set seccion = 'negocio' %}
+{% block titulo %}Pagos y gastos{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('negocio.tablero') }}">{{ icono('atras') }}Negocio</a>
+<div><h1>Pagos y gastos</h1><p class="sub">Los pagos de los próximos días aparecen como aviso en el inicio</p></div>
+<section class="card">
+  <h2 class="etiqueta" style="margin: 4px 4px 2px">Próximos pagos · {{ total_proximos|dinero }} en 10 días</h2>
+  <div class="lista">
+  {% for p in proximos %}
+    {% set vencido = p.vencido %}
+    <details class="item" style="display: block">
+      <summary class="fila" style="min-height: 52px">
+        <span style="width: 46px; flex-shrink: 0; text-align: center; border-radius: 10px; padding: 4px 0; background: {{ 'var(--rojo-claro)' if p.vencido or p.es_hoy else 'var(--arena)' }}; color: {{ 'var(--rojo)' if p.vencido or p.es_hoy else 'var(--tinta)' }}">
+          <span style="display: block; font-size: 10.5px; font-weight: 700">{{ p.dia_corto }}</span>
+          <span style="display: block; font-size: 17px; font-weight: 800; line-height: 1.1">{{ p.dia }}</span></span>
+        <span class="crece"><span class="t corta">{{ p.concepto }}</span><span class="d">{{ CATEGORIAS[p.categoria] }}{% if p.recurrencia %} · se repite {{ p.recurrencia }}{% endif %}{% if vencido %} · <strong style="color: var(--rojo)">vencido</strong>{% endif %}</span></span>
+        <span class="fuerte">{{ p.monto|dinero }}</span>
+      </summary>
+      <form method="post" action="{{ url_for('negocio.marcar_pagado', pago_id=p.id) }}" class="fila" style="padding: 4px 0 10px 56px">
+        {{ csrf() }}<label class="oculto" for="m{{ p.id }}">Monto pagado</label>
+        <input id="m{{ p.id }}" class="caja" type="number" name="monto" value="{{ p.monto|round|int }}" step="1" style="width: 110px">
+        <button class="btn chico primario" type="submit">Ya lo pagué</button>
+      </form>
+    </details>
+  {% else %}<p class="item muted">No hay pagos programados.</p>{% endfor %}
+  </div>
+</section>
+<section class="card pad" style="display: flex; flex-direction: column; gap: 10px">
+  <div class="fila entre"><h2>Gastos de {{ mes }}</h2><span style="font-size: 18px; font-weight: 800">{{ total|dinero }}</span></div>
+  {% set colores = ['#A3302A', '#2D4F86', '#2F6B45', '#9A6408', '#5F5B53'] %}
+  {% if total %}
+  <div class="fila" role="img" aria-label="Gastos por categoría" style="height: 12px; border-radius: 6px; overflow: hidden; gap: 2px">{% for c in por_cat %}<span style="height: 12px; width: {{ c.t / total * 100 }}%; background: {{ colores[loop.index0 % 5] }}"></span>{% endfor %}</div>
+  <div class="grid2" style="gap: 6px 14px; font-size: 13px">{% for c in por_cat %}<span class="fila" style="gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: {{ colores[loop.index0 % 5] }}"></span>{{ CATEGORIAS[c.categoria] }}<strong style="margin-left: auto">{{ c.t|dinero }}</strong></span>{% endfor %}</div>
+  {% endif %}
+  <p class="chico muted">Del 1 al {{ hoy.day }} de {{ mes }}</p>
+  {% if ultimos %}<div class="lista" style="border-top: 1px solid var(--linea)">{% for g in ultimos %}<div class="fila entre chico" style="min-height: 36px"><span class="corta crece">{{ g.fecha|fecha_corta }} · {{ g.concepto }}</span><span class="fuerte">{{ g.monto|dinero }}</span></div>{% endfor %}</div>{% endif %}
+</section>
+<a class="btn primario" href="{{ url_for('negocio.nuevo_gasto') }}">{{ icono('mas', 20, 2.2) }}Registrar gasto o pago</a>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo pedido{% endblock %}
+{% block contenido %}
+<div class="fila entre"><a class="volver" href="{{ url_for('operacion.registrar') }}">Cancelar</a></div>
+<h1>Nuevo pedido</h1>
+<form method="post" enctype="multipart/form-data" id="pedido" style="display: flex; flex-direction: column; gap: 12px">
+  {{ csrf() }}
+  <div class="seg" role="group" aria-label="Tipo de pedido">
+    <label><input type="radio" name="tipo" value="domicilio" {{ 'checked' if datos.get('tipo', 'domicilio') == 'domicilio' }}>A domicilio</label>
+    <label><input type="radio" name="tipo" value="recoger" {{ 'checked' if datos.get('tipo') == 'recoger' }}>Para recoger</label>
+  </div>
+
+  <section class="card" style="padding: 2px 14px">
+    <label class="campo"><span>Cliente</span>
+      <select name="cliente_id" id="cliente">
+        <option value="">Cliente nuevo…</option>
+        {% for c in clientes %}<option value="{{ c.id }}" data-dir="{{ c.direccion }}, {{ c.colonia }}" data-saldo="{{ saldos[c.id]|round|int }}" data-limite="{{ c.limite_credito|int }}" {{ 'selected' if datos.get('cliente_id')|string == c.id|string }}>{{ c.nombre }}</option>{% endfor %}
+      </select>
+      <span class="pill fiado" id="saldo" hidden></span>
+    </label>
+    <div id="nuevo" class="lista" style="border-top: 1px solid var(--linea)">
+      <label class="campo"><span>Nombre</span><input type="text" name="nuevo_nombre" value="{{ datos.get('nuevo_nombre', '') }}" autocomplete="off"></label>
+      <label class="campo"><span>WhatsApp</span><input type="tel" name="nuevo_telefono" value="{{ datos.get('nuevo_telefono', '') }}" placeholder="10 dígitos"></label>
+      <label class="campo"><span>Calle y número</span><input type="text" name="nuevo_direccion" value="{{ datos.get('nuevo_direccion', '') }}"></label>
+      <label class="campo"><span>Colonia</span><input type="text" name="nuevo_colonia" value="{{ datos.get('nuevo_colonia', '') }}" list="colonias"></label>
+    </div>
+    <label class="campo domicilio" id="fila-dir" style="border-top: 1px solid var(--linea)"><span>Dirección</span><input type="text" name="direccion" id="direccion" value="{{ datos.get('direccion', '') }}" placeholder="Se usa la del cliente"></label>
+    <div class="campo" style="border-top: 1px solid var(--linea)"><span id="hora-label">Entrega</span>
+      <label class="oculto" for="vi">Desde</label><input type="time" id="vi" name="ventana_inicio" value="{{ datos.get('ventana_inicio', '') }}" style="max-width: 110px">
+      <span class="muted chico domicilio">a</span>
+      <label class="oculto" for="vf">Hasta</label><input type="time" id="vf" class="domicilio" name="ventana_fin" value="{{ datos.get('ventana_fin', '') }}" style="max-width: 110px">
+    </div>
+  </section>
+  <datalist id="colonias">{% for c in ['Americana','Arcos Vallarta','Chapalita','Del Fresno','Italia Providencia','Jardines Alcalde','Jardines del Country','Ladrón de Guevara','Lafayette','Mezquitán Country','Moderna','Monraz','Providencia','Santa Teresita','Vallarta Norte'] %}<option value="{{ c }}">{% endfor %}</datalist>
+
+  <section class="card" style="padding: 8px 14px">
+    <h2 class="etiqueta">Productos</h2>
+    <div id="productos" class="lista">
+      {% set filas = datos.getlist('producto_id') if datos.getlist else [] %}
+      {% for i in range([filas|length, 1]|max) %}
+      <div class="fila producto" style="min-height: 50px">
+        <label class="oculto" for="p{{ i }}">Producto</label>
+        <select id="p{{ i }}" name="producto_id" class="caja crece" style="border: 0; padding: 0">
+          <option value="">Elige un producto</option>
+          {% for p in productos %}<option value="{{ p.id }}" data-precio="{{ p.precio_venta }}" data-unidad="{{ p.unidad }}" {{ 'selected' if filas and filas[i] == p.id|string }}>{{ p.nombre }} · ${{ p.precio_venta|int }}/{{ p.unidad }}</option>{% endfor %}
+        </select>
+        <label class="oculto" for="c{{ i }}">Cantidad</label>
+        <input id="c{{ i }}" type="number" name="cantidad" step="0.1" min="0" inputmode="decimal" placeholder="kg" class="caja" style="width: 76px" value="{{ datos.getlist('cantidad')[i] if filas else '' }}">
+        <span class="subtotal fuerte" style="width: 64px; text-align: right"></span>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" id="agregar" class="item" style="border: 0; background: none; width: 100%; font: inherit; color: var(--rojo); font-weight: 650; cursor: pointer; border-top: 1px solid var(--linea)">{{ icono('mas', 18, 2) }}Agregar otro producto</button>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 class="etiqueta">Pago</h2>
+    <div class="chips" role="group" aria-label="Estado del pago">
+      {% for v, t in [('pagado', 'Ya pagó'), ('por_cobrar', 'Paga al recibir'), ('fiado', 'Fiado')] %}
+      <label class="chip"><input type="radio" name="estado_pago" value="{{ v }}" {{ 'checked' if datos.get('estado_pago', 'por_cobrar') == v }}>{{ t }}</label>
+      {% endfor %}
+    </div>
+    <div id="pago-detalle" class="card" style="display: flex; flex-direction: column; gap: 10px; background: var(--verde-claro); box-shadow: none">
+      <div class="chips" role="group" aria-label="Cómo pagó">
+        {% for v, t in METODOS.items() %}<label class="chip"><input type="radio" name="metodo" value="{{ v }}" {{ 'checked' if datos.get('metodo') == v }}>{{ t }}</label>{% endfor %}
+      </div>
+      <label class="archivo" style="background: #fff">{{ icono('clip', 20) }}<span class="crece">Adjuntar comprobante (foto o PDF)</span><input type="file" name="comprobante" accept="image/*,application/pdf" capture="environment"></label>
+    </div>
+    <label id="pasar" class="fila chico" hidden><input type="checkbox" name="pasar_limite" value="1"> Autorizo pasar el límite de crédito</label>
+  </section>
+
+  <label class="campo card" style="padding: 0 14px"><span>Quién lo levanta</span>
+    <select name="levantado_por">{% for e in empleados %}<option value="{{ e.id }}" {{ 'selected' if e.rol == 'caja' }}>{{ e.nombre }}</option>{% endfor %}</select></label>
+  <label class="campo card" style="padding: 0 14px"><span>Notas</span><input type="text" name="notas" value="{{ datos.get('notas', '') }}" placeholder="Opcional: cortes, tocar el timbre…"></label>
+
+  <div class="pie"><div class="dentro">
+    <div class="crece"><span class="chico muted" id="estado-txt">Total</span><span style="display: block; font-size: 22px; font-weight: 800" id="total">$0</span></div>
+    <button class="btn primario" type="submit">Guardar pedido</button>
+  </div></div>
+</form>
+{% endblock %}
+{% block pie %}{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const f = document.getElementById('pedido');
+  const cont = document.getElementById('productos');
+  const plantilla = cont.querySelector('.producto').cloneNode(true);
+  const fmt = n => '$' + Math.round(n).toLocaleString('es-MX');
+  function total() {
+    let t = 0;
+    cont.querySelectorAll('.producto').forEach(r => {
+      const op = r.querySelector('select').selectedOptions[0];
+      const q = parseFloat(r.querySelector('input').value) || 0;
+      const s = op && op.dataset.precio ? q * parseFloat(op.dataset.precio) : 0;
+      r.querySelector('input').placeholder = op && op.dataset.unidad ? op.dataset.unidad : 'kg';
+      r.querySelector('.subtotal').textContent = s ? fmt(s) : '';
+      t += s;
+    });
+    document.getElementById('total').textContent = fmt(t);
+    return t;
+  }
+  function vista() {
+    const dom = f.tipo.value === 'domicilio';
+    document.querySelectorAll('.domicilio').forEach(e => e.hidden = !dom);
+    document.getElementById('hora-label').textContent = dom ? 'Entrega' : 'Recoge';
+    const cli = document.getElementById('cliente');
+    const op = cli.selectedOptions[0];
+    document.getElementById('nuevo').hidden = !!cli.value;
+    if (!cli.value) document.getElementById('fila-dir').hidden = true;
+    const saldo = document.getElementById('saldo');
+    if (op && op.dataset.saldo && +op.dataset.saldo > 0) { saldo.hidden = false; saldo.textContent = 'Debe ' + fmt(+op.dataset.saldo); } else saldo.hidden = true;
+    document.getElementById('direccion').placeholder = op && op.dataset.dir ? op.dataset.dir : 'Calle, número y colonia';
+    const pago = (f.querySelector('input[name=estado_pago]:checked') || {}).value;
+    document.getElementById('pago-detalle').hidden = pago !== 'pagado';
+    const t = total();
+    const lim = op ? +op.dataset.limite : 0;
+    document.getElementById('pasar').hidden = !(pago === 'fiado' && lim && (+op.dataset.saldo + t) > lim);
+    document.getElementById('estado-txt').textContent = 'Total · ' + ({pagado: 'pagado', por_cobrar: 'por cobrar', fiado: 'fiado'}[pago] || '');
+  }
+  document.getElementById('agregar').addEventListener('click', () => {
+    const n = plantilla.cloneNode(true);
+    const i = cont.children.length;
+    n.querySelectorAll('[id]').forEach(e => e.id = e.id.replace(/\d+$/, i));
+    n.querySelectorAll('label[for]').forEach(e => e.htmlFor = e.htmlFor.replace(/\d+$/, i));
+    n.querySelector('select').value = ''; n.querySelector('input').value = '';
+    cont.appendChild(n); n.querySelector('select').focus();
+  });
+  f.addEventListener('input', vista); f.addEventListener('change', vista); vista();
+})();
+</script>
+{% endblock %}

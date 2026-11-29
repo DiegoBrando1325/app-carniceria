@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% set seccion = 'pedidos' %}
+{% block titulo %}Pedidos{% endblock %}
+{% macro fila(p) -%}
+<a class="item" href="{{ url_for('operacion.pedido', pedido_id=p.id) }}">
+  <span style="width: 48px; flex-shrink: 0; font-size: 13px; font-weight: 700">{{ p.ventana_inicio or '—' }}</span>
+  <span class="crece"><span class="t corta">{{ p.cliente }}</span><span class="d corta">{{ 'A domicilio' if p.tipo == 'domicilio' else 'Para recoger' }} · {{ p.resumen }}</span></span>
+  <span class="derecha"><span class="t" style="font-size: 14px">{{ p.total|dinero }}</span>
+    <span class="pill {{ p.estado_pago }}">{% if p.comprobante %}{{ icono('clip', 12, 2) }}{% endif %}{{ ESTADOS_PAGO[p.estado_pago] }}</span></span>
+</a>
+{%- endmacro %}
+{% block contenido %}
+<div class="fila entre">
+  <div><h1 style="font-size: 28px">Pedidos de hoy</h1><p class="sub">{{ total }} pedidos · {{ domicilio }} a domicilio · {{ recoger }} para recoger</p></div>
+  <a class="redondo" style="background: var(--rojo); color: #fff" href="{{ url_for('operacion.nuevo_pedido') }}" aria-label="Nuevo pedido">{{ icono('mas', 22, 2.2) }}</a>
+</div>
+
+{% if por_rutear %}
+<a class="btn primario completo" href="{{ url_for('operacion.armar_rutas') }}" style="justify-content: flex-start">{{ icono('ruta') }}<span class="crece" style="text-align: left">Armar rutas con los {{ por_rutear|length }} pedidos listos</span></a>
+{% endif %}
+
+<nav class="chips" aria-label="Filtrar por estado">
+  {% for clave, nombre, n in [('todos', 'Todos', total), ('preparar', 'Por preparar', grupos.preparar|length), ('listos', 'Listos', grupos.listos|length), ('ruta', 'En ruta', grupos.ruta|length), ('entregados', 'Entregados', grupos.entregados|length)] %}
+    <a class="chip {{ 'on' if filtro == clave }}" href="{{ url_for('operacion.pedidos', f=clave) }}" {% if filtro == clave %}aria-current="true"{% endif %}>{{ nombre }} {{ n }}</a>
+  {% endfor %}
+</nav>
+
+{% for clave, titulo in [('preparar', 'Por preparar'), ('listos', 'Listos'), ('ruta', 'En ruta'), ('entregados', 'Entregados')] %}
+  {% if (filtro == 'todos' or filtro == clave) and grupos[clave] %}
+  <section class="card">
+    <h2 class="etiqueta" style="margin: 4px 4px 2px">{{ titulo }} · {{ grupos[clave]|length }}</h2>
+    <div class="lista">{% for p in grupos[clave] %}{{ fila(p) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+{% endfor %}
+{% if total == 0 %}<p class="aviso info">{{ icono('info', 18) }}<span>Todavía no hay pedidos hoy. Usa el botón + para registrar el primero.</span></p>{% endif %}
+{% endblock %}

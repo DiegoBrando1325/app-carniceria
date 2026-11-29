@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% set seccion = 'pedidos' %}
+{% block titulo %}{{ r.carro }}{% endblock %}
+{% block contenido %}
+<div class="fila entre">
+  <a class="volver" href="{{ url_for('operacion.pedidos', f='ruta') }}">{{ icono('atras') }}Pedidos</a>
+  {% if otras|length > 1 %}<nav class="seg" aria-label="Elegir ruta">{% for o in otras %}<a href="{{ url_for('operacion.ruta', ruta_id=o.id) }}" class="{{ 'on' if o.id == r.id }}" style="padding: 0 12px">{{ o.carro }}</a>{% endfor %}</nav>{% endif %}
+</div>
+<div>
+  <h1>Ruta · {{ r.carro }}</h1>
+  <p class="sub">Placas {{ r.placas }} · salió {{ r.salida }}{% if levantaron %} · pedidos levantados por {{ levantaron|join(', ') }}{% endif %}{% if r.estado == 'terminada' %} · corte {{ r.corte_en[11:16] }}{% endif %}</p>
+</div>
+<div class="chips">
+  {% if r.chofer %}<span class="chip" style="cursor: default">{{ r.chofer }} · maneja</span>{% endif %}
+  {% if r.ayudante %}<span class="chip" style="cursor: default">{{ r.ayudante }} · ayudante</span>{% endif %}
+</div>
+<div class="grid3">
+  <div class="tile"><b style="font-size: 20px">{{ entregados }} de {{ total_paradas }}</b><span>entregados</span></div>
+  <div class="tile"><b style="font-size: 20px">{{ cobrado|dinero }}</b><span>cobrado en efectivo</span></div>
+  <div class="tile"><b style="font-size: 20px">{{ por_cobrar|dinero }}</b><span>por cobrar</span></div>
+</div>
+
+<section class="card">
+  <div class="fila entre" style="padding: 4px 4px 2px"><h2 class="etiqueta">Paradas</h2><span class="chico muted">Venta de la ruta <strong style="color: var(--tinta)">{{ venta|dinero }}</strong></span></div>
+  <div class="lista">
+  {% for p in paradas %}
+    <details class="item" style="display: block" {{ 'open' if p.estado == 'en_ruta' and loop.index0 == (paradas|selectattr('estado', 'equalto', 'entregado')|list|length) and r.estado != 'terminada' }}>
+      <summary class="fila" style="min-height: 48px">
+        {% if p.estado == 'entregado' %}<span class="icono ic-verde" style="width: 26px; height: 26px">{{ icono('ok', 14, 2.4) }}</span>
+        {% else %}<span class="icono" style="width: 26px; height: 26px; border: 1.5px solid #CFCAC0; font-size: 11px; font-weight: 700; color: var(--gris)">{{ p.orden_en_ruta }}</span>{% endif %}
+        <span class="crece"><span class="t">{{ p.cliente }}</span>
+          <span class="d">{{ p.colonia }} · {% if p.estado == 'entregado' %}entregado {{ p.entregado_en[11:16] }}{% else %}llega {{ p.eta }}{% endif %} · {{ {'pagado': 'pagado', 'por_cobrar': 'cobra al entregar', 'fiado': 'fiado'}[p.estado_pago] }}{% if p.metodo_pago %} ({{ METODOS.get(p.metodo_pago, '') | lower }}){% endif %}</span></span>
+        <span class="fuerte">{{ p.total|dinero }}</span>
+      </summary>
+      {% if p.estado == 'en_ruta' %}
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 6px 0 10px 38px">
+        <p class="chico">{{ p.direccion }}</p>
+        <div class="fila" style="gap: 8px">
+          <a class="btn chico" href="https://www.google.com/maps/search/?api=1&query={{ p.lat }},{{ p.lng }}" target="_blank" rel="noopener">Cómo llegar</a>
+          {% if p.telefono %}<a class="btn chico" href="{{ wa(p.telefono, 'Hola, vamos en camino con tu pedido de ' ~ negocio ~ '. Llegamos como a las ' ~ p.eta ~ '.') }}" target="_blank" rel="noopener">{{ icono('whatsapp', 16) }}Avisar</a>{% endif %}
+        </div>
+        <form method="post" action="{{ url_for('operacion.entregar', ruta_id=r.id, pedido_id=p.id) }}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 8px">
+          {{ csrf() }}
+          {% if p.estado_pago == 'por_cobrar' %}
+          <div class="chips" role="group" aria-label="Cómo pagó">{% for v, t in METODOS.items() %}<label class="chip"><input type="radio" name="metodo" value="{{ v }}" required {{ 'checked' if loop.first }}>{{ t }}</label>{% endfor %}</div>
+          <label class="archivo">{{ icono('clip', 20) }}<span class="crece">Comprobante si pagó por transferencia</span><input type="file" name="comprobante" accept="image/*,application/pdf" capture="environment"></label>
+          <button class="btn primario" type="submit">Entregado y cobrado · {{ p.total|dinero }}</button>
+          {% else %}
+          <button class="btn primario" type="submit">Marcar como entregado</button>
+          {% endif %}
+        </form>
+      </div>
+      {% elif p.comprobante %}
+      <p class="chico" style="padding: 0 0 8px 38px"><a href="{{ url_for('operacion.archivo', carpeta='comprobantes', nombre=p.comprobante) }}" target="_blank" rel="noopener">Ver comprobante</a></p>
+      {% endif %}
+    </details>
+  {% endfor %}
+  </div>
+</section>
+
+{% if r.estado != 'terminada' %}
+<form method="post" action="{{ url_for('operacion.corte_ruta', ruta_id=r.id) }}" class="card pad" style="display: flex; flex-direction: column; gap: 10px">
+  {{ csrf() }}
+  <h2>Corte al regresar</h2>
+  <p class="chico muted">{{ r.chofer or 'El repartidor' }} debe entregar <strong style="color: var(--tinta)">{{ (cobrado + por_cobrar)|dinero }}</strong> en efectivo si cobra todo lo pendiente en efectivo.</p>
+  <label class="campo"><span>Entregó</span><input class="caja" type="number" step="1" min="0" name="efectivo" value="{{ cobrado|round|int }}" inputmode="decimal"></label>
+  {% if entregados < total_paradas %}<label class="fila chico"><input type="checkbox" name="regresan" value="1"> Regresan sin entregar {{ total_paradas - entregados }} pedidos (vuelven a «listos»)</label>{% endif %}
+  <button class="btn negro" type="submit">Cerrar ruta y hacer corte</button>
+</form>
+{% else %}
+<p class="aviso {{ 'ok' if (r.efectivo_entregado or 0) >= cobrado - 1 else 'error' }}">{{ icono('ok', 18) }}<span>Ruta cerrada. Entregó {{ (r.efectivo_entregado or 0)|dinero }} de {{ cobrado|dinero }} cobrados en efectivo.</span></p>
+{% endif %}
+{% endblock %}
